@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="shaders">
+      <UniqueIdentifier>{0D5A3C7E-1B2F-4A6D-9E8C-000000000001}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src">
+      <UniqueIdentifier>{0D5A3C7E-1B2F-4A6D-9E8C-000000000002}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\audio">
+      <UniqueIdentifier>{0D5A3C7E-1B2F-4A6D-9E8C-000000000003}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\camera">
+      <UniqueIdentifier>{0D5A3C7E-1B2F-4A6D-9E8C-000000000004}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core">
+      <UniqueIdentifier>{0D5A3C7E-1B2F-4A6D-9E8C-000000000005}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\effects">
+      <UniqueIdentifier>{0D5A3C7E-1B2F-4A6D-9E8C-000000000006}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\interaction">
+      <UniqueIdentifier>{0D5A3C7E-1B2F-4A6D-9E8C-000000000007}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\lighting">
+      <UniqueIdentifier>{0D5A3C7E-1B2F-4A6D-9E8C-000000000008}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\player">
+      <UniqueIdentifier>{0D5A3C7E-1B2F-4A6D-9E8C-000000000009}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\render">
+      <UniqueIdentifier>{0D5A3C7E-1B2F-4A6D-9E8C-000000000010}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\scene">
+      <UniqueIdentifier>{0D5A3C7E-1B2F-4A6D-9E8C-000000000011}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\scene\scenes">
+      <UniqueIdentifier>{0D5A3C7E-1B2F-4A6D-9E8C-000000000012}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui">
+      <UniqueIdentifier>{0D5A3C7E-1B2F-4A6D-9E8C-000000000013}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\vendor">
+      <UniqueIdentifier>{0D5A3C7E-1B2F-4A6D-9E8C-000000000014}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\vendor\KHR">
+      <UniqueIdentifier>{0D5A3C7E-1B2F-4A6D-9E8C-000000000015}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\vendor\glad">
+      <UniqueIdentifier>{0D5A3C7E-1B2F-4A6D-9E8C-000000000016}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\audio\AudioManager.cpp">
+      <Filter>src\audio</Filter>
+    </ClCompile>
+    <ClCompile Include="src\camera\CameraController.cpp">
+      <Filter>src\camera</Filter>
+    </ClCompile>
+    <ClCompile Include="src\camera\CameraTransition.cpp">
+      <Filter>src\camera</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\Application.cpp">
+      <Filter>src\core</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\Input.cpp">
+      <Filter>src\core</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\Paths.cpp">
+      <Filter>src\core</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\ResourceManager.cpp">
+      <Filter>src\core</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\Window.cpp">
+      <Filter>src\core</Filter>
+    </ClCompile>
+    <ClCompile Include="src\effects\HorrorEffect.cpp">
+      <Filter>src\effects</Filter>
+    </ClCompile>
+    <ClCompile Include="src\interaction\Animation.cpp">
+      <Filter>src\interaction</Filter>
+    </ClCompile>
+    <ClCompile Include="src\interaction\Interactable.cpp">
+      <Filter>src\interaction</Filter>
+    </ClCompile>
+    <ClCompile Include="src\interaction\InteractionSystem.cpp">
+      <Filter>src\interaction</Filter>
+    </ClCompile>
+    <ClCompile Include="src\lighting\LightManager.cpp">
+      <Filter>src\lighting</Filter>
+    </ClCompile>
+    <ClCompile Include="src\main.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\player\Player.cpp">
+      <Filter>src\player</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\Mesh.cpp">
+      <Filter>src\render</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\Model.cpp">
+      <Filter>src\render</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\Primitives.cpp">
+      <Filter>src\render</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\Renderer.cpp">
+      <Filter>src\render</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\Shader.cpp">
+      <Filter>src\render</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\Texture.cpp">
+      <Filter>src\render</Filter>
+    </ClCompile>
+    <ClCompile Include="src\scene\Scene.cpp">
+      <Filter>src\scene</Filter>
+    </ClCompile>
+    <ClCompile Include="src\scene\SceneManager.cpp">
+      <Filter>src\scene</Filter>
+    </ClCompile>
+    <ClCompile Include="src\scene\SceneObject.cpp">
+      <Filter>src\scene</Filter>
+    </ClCompile>
+    <ClCompile Include="src\scene\scenes\BackstageScene.cpp">
+      <Filter>src\scene\scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\scene\scenes\BigTopScene.cpp">
+      <Filter>src\scene\scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\HUD.cpp">
+      <Filter>src\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\TextRenderer.cpp">
+      <Filter>src\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="src\vendor\stb_image_impl.cpp">
+      <Filter>src\vendor</Filter>
+    </ClCompile>
+    <ClCompile Include="src\vendor\glad.c">
+      <Filter>src\vendor</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\audio\AudioManager.h">
+      <Filter>src\audio</Filter>
+    </ClInclude>
+    <ClInclude Include="src\camera\CameraController.h">
+      <Filter>src\camera</Filter>
+    </ClInclude>
+    <ClInclude Include="src\camera\CameraTransition.h">
+      <Filter>src\camera</Filter>
+    </ClInclude>
+    <ClInclude Include="src\camera\CameraTypes.h">
+      <Filter>src\camera</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\Application.h">
+      <Filter>src\core</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\Config.h">
+      <Filter>src\core</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\GL.h">
+      <Filter>src\core</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\Input.h">
+      <Filter>src\core</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\MathUtils.h">
+      <Filter>src\core</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\Paths.h">
+      <Filter>src\core</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\ResourceManager.h">
+      <Filter>src\core</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\Window.h">
+      <Filter>src\core</Filter>
+    </ClInclude>
+    <ClInclude Include="src\effects\HorrorEffect.h">
+      <Filter>src\effects</Filter>
+    </ClInclude>
+    <ClInclude Include="src\interaction\Animation.h">
+      <Filter>src\interaction</Filter>
+    </ClInclude>
+    <ClInclude Include="src\interaction\Interactable.h">
+      <Filter>src\interaction</Filter>
+    </ClInclude>
+    <ClInclude Include="src\interaction\InteractionSystem.h">
+      <Filter>src\interaction</Filter>
+    </ClInclude>
+    <ClInclude Include="src\lighting\LightManager.h">
+      <Filter>src\lighting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\lighting\Lights.h">
+      <Filter>src\lighting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\player\Player.h">
+      <Filter>src\player</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\Mesh.h">
+      <Filter>src\render</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\Model.h">
+      <Filter>src\render</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\Primitives.h">
+      <Filter>src\render</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\Renderer.h">
+      <Filter>src\render</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\Shader.h">
+      <Filter>src\render</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\Texture.h">
+      <Filter>src\render</Filter>
+    </ClInclude>
+    <ClInclude Include="src\scene\AnimState.h">
+      <Filter>src\scene</Filter>
+    </ClInclude>
+    <ClInclude Include="src\scene\Bounds.h">
+      <Filter>src\scene</Filter>
+    </ClInclude>
+    <ClInclude Include="src\scene\Scene.h">
+      <Filter>src\scene</Filter>
+    </ClInclude>
+    <ClInclude Include="src\scene\SceneManager.h">
+      <Filter>src\scene</Filter>
+    </ClInclude>
+    <ClInclude Include="src\scene\SceneObject.h">
+      <Filter>src\scene</Filter>
+    </ClInclude>
+    <ClInclude Include="src\scene\Transform.h">
+      <Filter>src\scene</Filter>
+    </ClInclude>
+    <ClInclude Include="src\scene\scenes\BackstageScene.h">
+      <Filter>src\scene\scenes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\scene\scenes\BigTopScene.h">
+      <Filter>src\scene\scenes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\HUD.h">
+      <Filter>src\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\TextRenderer.h">
+      <Filter>src\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\UIButton.h">
+      <Filter>src\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vendor\KHR\khrplatform.h">
+      <Filter>src\vendor\KHR</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vendor\glad\glad.h">
+      <Filter>src\vendor\glad</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vendor\miniaudio.h">
+      <Filter>src\vendor</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vendor\stb_easy_font.h">
+      <Filter>src\vendor</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vendor\stb_image.h">
+      <Filter>src\vendor</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="shaders\light_cube.frag">
+      <Filter>shaders</Filter>
+    </None>
+    <None Include="shaders\light_cube.vert">
+      <Filter>shaders</Filter>
+    </None>
+    <None Include="shaders\scene.frag">
+      <Filter>shaders</Filter>
+    </None>
+    <None Include="shaders\scene.vert">
+      <Filter>shaders</Filter>
+    </None>
+    <None Include="shaders\ui.frag">
+      <Filter>shaders</Filter>
+    </None>
+    <None Include="shaders\ui.vert">
+      <Filter>shaders</Filter>
+    </None>
+    <None Include="README.md" />
+    <None Include="CMakeLists.txt" />
+  </ItemGroup>
+</Project>

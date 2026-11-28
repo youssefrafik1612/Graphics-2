@@ -1,0 +1,13 @@
+# build outputs
+build/
+out/
+x64/
+Debug/
+Release/
+*.log
+
+# IDE state
+.vs/
+*.user
+CMakeUserPresets.json
+imgui.ini
