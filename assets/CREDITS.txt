@@ -1,0 +1,423 @@
+The Last Show — Haunted Circus
+WP4 asset credits (Big Top Stage 1)
+===================================
+
+MODELS — obtained (CC0 1.0 unless noted)
+---------------------------------------
+
+Pack: Travelling Circus and Big Top — https://3dassets.dev/packs/travelling-circus-and-big-top
+Licence: CC0 1.0 Universal (no attribution required)
+Note: Original AI-generated CC0 geometry (pack disclosure).
+
+  circus_ring.glb
+    Source asset: Sawdust Ring Floor
+    CDN: https://cdn.3dassets.dev/assets/36234/v1/model.glb
+    Page: https://3dassets.dev/assets/travelling-circus-and-big-top (pack)
+
+  drum_pedestal.glb
+    Source asset: Circus Pedestal
+    CDN: https://cdn.3dassets.dev/assets/36253/v1/model.glb
+
+  crate_stack.glb
+    Source asset: Circus Travel Crate (single crate; stands in for crate stack)
+    CDN: https://cdn.3dassets.dev/assets/36264/v1/model.glb
+
+  hay_bales.glb
+    Source asset: Hay Bale
+    CDN: https://cdn.3dassets.dev/assets/36274/v1/model.glb
+
+  circus_stage.glb
+    Source asset: Circus Entrance Arch (bulb-lit arch used as stage/marquee stand-in)
+    CDN: https://cdn.3dassets.dev/assets/36236/v1/model.glb
+
+  cage_wagon.glb
+    Source asset: Circus Cage Wagon
+    CDN: https://cdn.3dassets.dev/assets/36258/v1/model.glb
+    Page: https://3dassets.dev/assets/travelling-circus-and-big-top-cage-wagon-d7801c0c
+
+  circus_ball.glb
+    Source: Inflatable Beach Ball (tevy)
+    URL: https://tevy.dev/models/inflatable-beach-ball/v1/lod0.glb
+    Page: https://tevy.dev/models/inflatable-beach-ball
+    Licence: CC0 1.0
+
+  ticket_booth.glb
+    Source asset: Circus Ticket Booth (Travelling Circus and Big Top)
+    CDN: https://cdn.3dassets.dev/assets/36237/v1/model.glb
+    Licence: CC0 1.0
+
+  string_lights.glb
+    Source asset: Festoon Light Run (Travelling Circus and Big Top)
+    CDN: https://cdn.3dassets.dev/assets/36273/v1/model.glb
+    Licence: CC0 1.0
+
+  balloons.glb
+    Source: Balloon bouquet (Grab3D)
+    URL: https://grab3d.com/dl/balloon/balloon.glb
+    Page: https://grab3d.com/models/props/balloon/
+    Licence: CC0 1.0
+    Note: Five latex balloons + gold star foil balloon on ribbons/weight.
+
+  clown_statue.glb
+    Source: Scarecrow (Grab3D / Cozy Halloween Kit) — used as creepy ring statue
+    URL: https://grab3d.com/dl/scarecrow/scarecrow.glb
+    Page: https://grab3d.com/models/props/scarecrow/
+    Licence: CC0 1.0
+    Note: Replaces weak procedural/T-pose clown meshes. Scene tint/key-light for horror read.
+    Backups: clown_statue.glb.tpose.bak (Polyfork jester); tools/_build_scary_clown.py (procedural)
+
+  jack_in_the_box.glb
+    Source: Jack-in-the-Box (Grab3D / Cozy Kids Room & Toys Kit)
+    URL: https://grab3d.com/dl/jack-in-the-box/jack-in-the-box.glb
+    Page: https://grab3d.com/models/toys/jack-in-the-box/
+    Licence: CC0 1.0
+
+  cymbal_monkey.glb
+    Source: Cymbal Monkey (Grab3D / Cozy Horror Props Kit)
+    URL: https://grab3d.com/dl/cymbal-monkey/cymbal-monkey.glb
+    Page: https://grab3d.com/models/toys/cymbal-monkey/
+    Licence: CC0 1.0
+
+  creepy_puppet.glb
+    Source: Creepy Puppet (Grab3D / Cozy Horror Props Kit)
+    URL: https://grab3d.com/dl/creepy-puppet/creepy-puppet.glb
+    Page: https://grab3d.com/models/toys/creepy-puppet/
+    Licence: CC0 1.0
+
+  old_wardrobe.glb  (Backstage)
+    Source: Old Wardrobe (Grab3D / Cozy Horror Props Kit)
+    URL: https://grab3d.com/dl/old-wardrobe/old-wardrobe.glb
+    Page: https://grab3d.com/models/furniture/old-wardrobe/
+    Licence: CC0 1.0
+
+  music_box.glb  (Backstage)
+    Source: Music Box (Grab3D)
+    URL: https://grab3d.com/dl/music-box/music-box.glb
+    Licence: CC0 1.0
+
+  abandoned_teddy.glb  (Backstage)
+    Source: Teddy Bear (Grab3D)
+    URL: https://grab3d.com/dl/teddy-bear/teddy-bear.glb
+    Licence: CC0 1.0
+
+MODELS — none missing for Big Top coded paths
+---------------------------------------------
+All 11 BigTopScene.cpp imported model paths have a real .glb on disk.
+
+TEXTURES — obtained
+-------------------
+
+  sawdust_floor.jpg
+    Poly Haven — Aerial Wood Snips (diff 1K JPG)
+    https://polyhaven.com/a/aerial_wood_snips
+    https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_wood_snips/aerial_wood_snips_diff_1k.jpg
+    Licence: CC0 1.0
+
+  tent_stripes.jpg
+    Poly Haven — Fabric Pattern 07 (col_1 1K JPG)
+    https://polyhaven.com/a/fabric_pattern_07
+    Licence: CC0 1.0
+    Note: woven red/cream pattern (not literal vertical circus stripes).
+
+  tent_roof.jpg
+    Poly Haven — Fabric Pattern 07 (col_2 1K JPG)
+    https://polyhaven.com/a/fabric_pattern_07
+    Licence: CC0 1.0
+
+  clown_banner.jpg
+    Wikimedia Commons / Library of Congress — Ringling Bros. Madam Ada Castello poster, ca. 1899
+    https://commons.wikimedia.org/wiki/File:Flickr_-_%E2%80%A6trialsanderrors_-_Madam_Ada_Castello_and_Jupiter,_poster_for_Ringling_Brothers,_ca._1899.jpg
+    Licence: Public domain (US, published before 1931)
+
+  clown_banner_2.jpg
+    Wikimedia Commons / Library of Congress — Gentry Bros. Circus, Miss Louise Hilton, 1920–22
+    https://commons.wikimedia.org/wiki/File:Gentry_Bros._Circus_poster_featuring_Miss_Louise_Hilton,_1920-22.jpg
+    Licence: Public domain (US, published before 1931)
+
+
+BACKSTAGE MODELS — obtained
+---------------------------
+Paths under assets/models/backstage/<name>/<name>.glb
+None reuse Big Top model files (distinct CDN/URLs).
+
+  makeup_table.glb
+    Grab3D Vanity Table — https://grab3d.com/dl/vanity-table/vanity-table.glb
+    Licence: CC0 1.0
+
+  vanity_chair.glb
+    Grab3D Dining Chair — https://grab3d.com/dl/dining-chair/dining-chair.glb
+    Licence: CC0 1.0
+
+  clown_mannequin.glb
+    Grab3D Dress Form Mannequin — https://grab3d.com/dl/dress-form-mannequin/dress-form-mannequin.glb
+    Licence: CC0 1.0
+    Note: dress form (not clown-costumed); suitable costume-display stand-in.
+
+  striped_trunk.glb
+    3DAssets.dev Circus Travel Trunk — https://cdn.3dassets.dev/assets/36263/v1/model.glb
+    Pack: Travelling Circus and Big Top — CC0 1.0
+
+  prop_shelf.glb
+    Grab3D Ladder Shelf — https://grab3d.com/dl/ladder-shelf/ladder-shelf.glb
+    Licence: CC0 1.0
+
+  hula_hoop.glb
+    3DAssets.dev Circus Hoop — https://cdn.3dassets.dev/assets/36251/v1/model.glb
+    Licence: CC0 1.0
+
+  star_rug.glb
+    Grab3D Area Rug — https://grab3d.com/dl/rug/rug.glb
+    Licence: CC0 1.0
+    Note: area rug (not a star-patterned rug).
+
+  pendant_lamp.glb
+    Grab3D Ceiling Lamp — https://grab3d.com/dl/ceiling-lamp/ceiling-lamp.glb
+    Licence: CC0 1.0
+
+  vanity_mirror.glb
+    3DAssets.dev Dressing Room Mirror — https://cdn.3dassets.dev/assets/36261/v1/model.glb
+    Licence: CC0 1.0
+
+  costume_rack.glb
+    Grab3D Clothes Rack — https://grab3d.com/dl/clothes-rack/clothes-rack.glb
+    Licence: CC0 1.0
+
+  knife_wheel.glb
+    3DAssets.dev Performing Hoop Stand — https://cdn.3dassets.dev/assets/36252/v1/model.glb
+    Licence: CC0 1.0
+    Note: spinning circus hoop stand used as knife-wheel stand-in; GLB has material colours, 0 embedded images.
+
+  jester_doll.glb
+    Grab3D Creepy Puppet — https://grab3d.com/dl/creepy-puppet/creepy-puppet.glb
+    Licence: CC0 1.0
+    Note: wooden marionette doll (horror-appropriate), not a jester toy brand.
+
+BACKSTAGE TEXTURES — obtained
+-----------------------------
+Paths under assets/textures/backstage/
+
+  wood_planks.jpg
+    Procedural worn plank floor (WP4 Stage 3 polish). Replaces Poly Haven Wood Floor Worn stand-in.
+
+  striped_wallpaper_peeling.jpg
+    Procedural aged red/cream vertical circus stripes with plaster peel patches (WP4 Stage 3).
+    Replaces Poly Haven Fabric Pattern 07 gingham stand-in.
+
+  dirty_ceiling.jpg
+    Procedural stained plaster ceiling (WP4 Stage 3). Replaces Poly Haven Dirty Concrete stand-in.
+
+  circus_poster.jpg
+    Wikimedia Commons — 1939 Ringling Bros Circus Poster Allentown PA
+    https://commons.wikimedia.org/wiki/File:1939_-_Ringling_Bros_-_Circus_Poster_-_Allentown_PA.jpg
+    Licence: Public domain (US)
+
+  red_curtain.jpg
+    Procedural dark red stage curtain with fold shading (WP4 Stage 3).
+    Replaces Poly Haven Fabric Pattern 07 gingham stand-in.
+
+  prop_wood.jpg / prop_fabric.jpg
+    Procedural diffuse overrides for flat atlas props (WP4 Stage 3).
+
+VALIDATION NOTE (Big Top clown_statue / knife_wheel — current status)
+--------------------------------------------------------------------
+clown_statue.glb: now has an embedded JPEG for validation, but meshes still lack
+TEXCOORD attributes, so the whole mesh samples one texel. BigTopScene applies
+assets/textures/bigtop/clown_harlequin.jpg via UseTexture() for a vivid red read.
+knife_wheel.glb: replaced with textured Grab3D dartboard stand-in (see below);
+validation passes. Classic knife-wheel silhouette remains a known visual compromise.
+
+
+TEXTURE / VALIDATION FIXES (Stage 1 final)
+-----------------------------------------
+Inspected all 23 scene GLBs for embedded images + baseColorTexture wiring
+compatible with Model::HasAllDiffuseTextures() (Assimp DIFFUSE/BASE_COLOR -> texture_diffuse).
+
+Replaced:
+  assets/models/backstage/knife_wheel/knife_wheel.glb
+    Was: Performing Hoop Stand (0 images)
+    Now: Grab3D Dartboard (circular throwing target) — textured
+    URL: https://grab3d.com/dl/dartboard/dartboard.glb
+    Licence: CC0 1.0
+    Previous untextured file kept as knife_wheel.glb.untextured.bak
+
+Embedded real JPEG baseColorTexture into (mesh preserved):
+  assets/models/bigtop/clown_statue/clown_statue.glb
+    Polyfork Court jester mesh + generated harlequin albedo JPEG (embedded)
+    Still credit: Court jester by Polyfork (CC BY 4.0 for redistribution)
+  assets/models/bigtop/drum_pedestal/drum_pedestal.glb
+    Circus Pedestal mesh + generated red/gold drum albedo JPEG
+  assets/models/bigtop/hay_bales/hay_bales.glb
+    Hay Bale mesh + generated straw albedo JPEG
+
+Also ensured every material on multi-material circus-pack / Grab3D props
+references a baseColorTexture index so Assimp assigns a diffuse map per mesh.
+
+Post-fix: 23/23 GLBs have images + all materials wired; 10/10 room JPGs present.
+
+
+BIG TOP ASSIMP COMPATIBILITY REPAIR (Stage 2)
+---------------------------------------------
+Root causes found in original 3DAssets.dev GLBs:
+  - EXT_texture_webp (stb_image cannot decode -> "unknown image type")
+  - KHR_mesh_quantization (Assimp + PreTransformVertices produced bogus bounds)
+  - circus_ball: EXT_meshopt_compression + KHR_texture_basisu/KTX2 + extra buffer
+    without uri (Assimp refused to load)
+
+Repaired by WP4 re-export (dequantize to float32, bake node transforms, WebP->JPEG,
+strip extensions), same filenames:
+  circus_ring, crate_stack, ticket_booth, string_lights, circus_stage, cage_wagon,
+  drum_pedestal, hay_bales
+  Backups: *.glb.pre_reexport.bak
+
+Replaced (could not safely re-export meshopt/KTX2):
+  circus_ball.glb <- Grab3D Beach Ball (CC0)
+  https://grab3d.com/dl/beach-ball/beach-ball.glb
+  Backup: circus_ball.glb.pre_reexport.bak (old tevy meshopt/KTX2 file)
+
+In-engine result after repair: Big Top ValidateRequirements all [ OK ] for models/textures.
+
+
+BACKSTAGE ASSIMP COMPATIBILITY REPAIR (Stage 2)
+-----------------------------------------------
+Same root causes as Big Top circus-pack props:
+  EXT_texture_webp + KHR_mesh_quantization
+
+Re-exported with WP4 Assimp-safe pipeline (float32 dequant, bake transforms,
+WebP->JPEG, strip extensions), filenames unchanged:
+  assets/models/backstage/striped_trunk/striped_trunk.glb
+  assets/models/backstage/hula_hoop/hula_hoop.glb
+  assets/models/backstage/vanity_mirror/vanity_mirror.glb
+Backups: *.glb.pre_reexport.bak
+
+
+AUDIO — WP4 Stage 4
+--------------------
+Supported formats (AudioManager / miniaudio): .wav / .mp3 / .flac
+Paths are those already referenced by AudioManager::DefaultPath and the scenes.
+
+Default SFX (assets/sounds/):
+  click.wav, switch.wav
+    Source: Kenney — 51 UI sound effects (buttons, switches and clicks)
+    https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks
+    Original files: click1.wav, switch12.wav
+    Licence: CC0 1.0 (credit Kenney.nl optional)
+
+  footstep.wav, interact.wav, bump.wav, whoosh.wav,
+  horror_on.wav, horror_off.wav,
+  marquee_buzz.wav, clown_laugh.wav, ball_roll.wav, cage_rattle.wav,
+  mirror_whisper.wav, rack_slide.wav, wheel_spin.wav, jester_giggle.wav
+    Source: Original procedural synthesis by WP4 for The Last Show — Haunted Circus
+    Licence: CC0 1.0 Universal (public domain dedication)
+    Note: Non-vocal stylized chirps for clown/jester; no third-party samples.
+
+Scene background music / ambience (looping via AudioManager::PlayMusic):
+  bigtop_music_box.mp3
+    Original eerie music-box style ambience synthesized by WP4; encoded MP3
+    Licence: CC0 1.0
+
+  backstage_ambience.mp3
+    Original dressing-room drone / drip / creak ambience synthesized by WP4; encoded MP3
+    Licence: CC0 1.0
+
+
+WP4 VISUAL POLISH PASS
+----------------------
+New / regenerated procedural textures (WP4-only, CC0):
+  assets/textures/bigtop/tent_roof.jpg      — radial red/cream canopy (brighter, readable)
+  assets/textures/bigtop/tent_valance.jpg   — hanging tent fringe / scalloped skirt
+  assets/textures/bigtop/stage_curtain.jpg  — dark red curtain folds for stage flanks
+  assets/textures/bigtop/ring_paint.jpg     — red/cream painted ring accent under floor ring
+  assets/textures/bigtop/prop_canvas.jpg    — aged faded fabric (no harsh checker) override
+  assets/textures/bigtop/prop_wood.jpg      — richer wood-grain override
+  assets/textures/backstage/dirty_ceiling.jpg — lighter stained plaster
+  assets/textures/backstage/bunting.jpg     — red/yellow triangular bunting
+  assets/textures/backstage/prop_fabric.jpg — diamond fabric override
+  assets/textures/backstage/prop_wood.jpg   — richer wood-grain override
+
+WP4 BIG TOP SCENE-1 POLISH (spawn composition pass)
+-------------------------------------------------
+Regenerated / new procedural textures (WP4-only, CC0):
+  assets/textures/bigtop/tent_stripes.jpg   — darker grimier canvas stripes
+  assets/textures/bigtop/tent_roof.jpg      — deeper vignette radial canopy
+  assets/textures/bigtop/stage_curtain.jpg  — richer fold shading
+  assets/textures/bigtop/ring_paint.jpg     — stronger concentric ring medallion
+  assets/textures/bigtop/clown_harlequin.jpg — solid vivid red override (clown GLB has no UVs)
+  assets/textures/bigtop/marquee_sign.jpg   — haunted marquee board for stage arch
+
+Scene code: BigTopScene.cpp only (layout, stage/ring dressing, lights within 4/2 caps).
+Note: clown_statue.glb meshes lack TEXCOORD; diffuse sampling is a single texel — pattern
+overrides cannot show harlequin diamonds without a model UV fix (out of this WP4 file scope).
+
+WP4 BACKSTAGE SCENE-2 POLISH (spawn composition pass)
+---------------------------------------------------
+Regenerated / new procedural textures (WP4-only, CC0):
+  assets/textures/backstage/wood_planks.jpg              — darker worn floorboards
+  assets/textures/backstage/striped_wallpaper_peeling.jpg — peeling circus stripes
+  assets/textures/backstage/dirty_ceiling.jpg            — softer stained plaster
+  assets/textures/backstage/red_curtain.jpg              — richer velvet folds
+  assets/textures/backstage/bunting.jpg                  — worn pennant strip
+  assets/textures/backstage/vanity_cloth.jpg             — striped vanity/runner cloth (new)
+  assets/textures/backstage/chalk_circle.jpg             — knife-wheel chalk mark (new)
+
+Scene code: BackstageScene.cpp only (layout, dressing, lights within 4/2 caps).
+
+WP4 FINAL VISUAL CORRECTION (screenshot-driven)
+----------------------------------------------
+Regenerated procedural textures (WP4-only, CC0):
+  assets/textures/bigtop/stage_curtain.jpg  — clean curtain folds (removed black blob tiling)
+  assets/textures/bigtop/prop_canvas.jpg    — aged fabric without harsh checker wall look
+  assets/textures/backstage/striped_wallpaper_peeling.jpg — peeling plaster (no black quads)
+  assets/textures/backstage/prop_fabric.jpg — muted diamond fabric
+  assets/textures/backstage/red_curtain.jpg — velvet folds without black patches
+
+Scene code: BigTopScene.cpp + BackstageScene.cpp only.
+
+WP4 FINAL AUDIT CLEANUP
+-----------------------
+Removed obsolete Assimp-repair backups under assets/models/**:
+  *.glb.pre_reexport.bak and knife_wheel.glb.untextured.bak (no longer needed;
+  live .glb files are the Assimp-safe / textured versions used by the scenes).
+
+Ambient-life polish (scene Update only, non-interactable props):
+  Big Top — balloon drift + string-light bob / bulb flicker
+  Backstage — mannequin sway + hoop sway + vanity/fluoro emissive pulse
+
+AudioManager: complete (DefaultPath SFX + PlayMusic for both scene tracks).
+All scene-referenced model/texture/sound paths verified present on disk.
+Validation: both scenes pass imported-model / texture / interactable / light checks.
+
+WP4 HORROR ATMOSPHERE UPGRADE
+-----------------------------
+New Grab3D CC0 models (JPEG diffuse, no WebP/meshopt/quantization):
+  assets/models/bigtop/jack_in_the_box/jack_in_the_box.glb
+  assets/models/bigtop/cymbal_monkey/cymbal_monkey.glb
+  assets/models/bigtop/creepy_puppet/creepy_puppet.glb
+  assets/models/backstage/old_wardrobe/old_wardrobe.glb
+  assets/models/backstage/music_box/music_box.glb
+  assets/models/backstage/abandoned_teddy/abandoned_teddy.glb
+
+Replaced clown_statue.glb with WP4 Blender scary leaning clown (CC0).
+
+New procedural horror posters (WP4-only, CC0):
+  assets/textures/bigtop/poster_last_show.jpg
+  assets/textures/bigtop/poster_missing.jpg
+  assets/textures/bigtop/poster_creepy_clown.jpg
+  assets/textures/bigtop/poster_faded_performer.jpg
+  assets/textures/backstage/poster_casting.jpg
+  assets/textures/backstage/poster_dont_look.jpg
+  Regenerated clown_banner.jpg / clown_banner_2.jpg / circus_poster.jpg as horror variants
+  Regenerated clown_harlequin.jpg as scary face/suit atlas
+
+Scene code: BigTopScene.cpp + BackstageScene.cpp only (lighting, posters, props).
+Jump-scare-ready props now E-registered where APIs allow:
+  Jack-in-the-box, Old wardrobe (see docs/WP4_HORROR_HANDOFF.md).
+
+WP4 HORROR SCARE SOUNDS (synthesized PCM WAV, CC0)
+-------------------------------------------------
+  assets/sounds/jack_in_box_sting.wav
+  assets/sounds/clown_scare_laugh.wav
+  assets/sounds/cage_violent_rattle.wav
+  assets/sounds/mirror_screech.wav
+  assets/sounds/jester_scare_giggle.wav
+  assets/sounds/wardrobe_slam.wav
+  Licence: CC0 1.0 — original WP4 procedural audio for Project 2.
