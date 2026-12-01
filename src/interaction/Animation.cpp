@@ -5,6 +5,27 @@
 #include <cmath>
 #include <utility>
 
+namespace
+{
+    constexpr float kTwoPi = 6.28318530718f;
+
+    // Smallest duration / rate we accept, so a 0 in the scene code never divides by zero.
+    constexpr float kMinTime = 0.0001f;
+
+    // Unit axis; falls back to +Y if the scene passed a zero vector.
+    glm::vec3 SafeAxis(const glm::vec3& axis)
+    {
+        const float len = glm::length(axis);
+        return len > 1e-6f ? axis / len : glm::vec3(0.0f, 1.0f, 0.0f);
+    }
+
+    // Smooth 0 -> 1 -> 0 wave. Starts at 0, so every animation begins at its initial state.
+    float Wave01(float cycles)
+    {
+        return 0.5f - 0.5f * std::cos(kTwoPi * cycles);
+    }
+}
+
 const char* AnimationTypeName(AnimationType type)
 {
     switch (type)
@@ -47,10 +68,10 @@ RotateAnimation::RotateAnimation(const glm::vec3& axis, float degreesPerSecond)
 
 void RotateAnimation::Update(float dt, AnimState& state)
 {
-    // TODO(WP2): advance m_elapsed by dt and turn the object continuously:
-    //   state.rotationDeg = normalized m_axis * (m_speed * m_elapsed)
-    (void)dt;
-    (void)state;
+    // Continuous spin. Wrapped to [0, 360) so the angle never grows huge.
+    m_elapsed += dt;
+    const float angle = std::fmod(m_speed * m_elapsed, 360.0f);
+    state.rotationDeg = SafeAxis(m_axis) * angle;
 }
 
 // ---------------------------------------------------------------- Translate
@@ -62,11 +83,19 @@ TranslateAnimation::TranslateAnimation(const glm::vec3& offset, float secondsPer
 
 void TranslateAnimation::Update(float dt, AnimState& state)
 {
-    // TODO(WP2): advance m_elapsed and set state.offset:
-    //   pingPong: smooth there-and-back, e.g. m_offset * (0.5 - 0.5 * cos(2*pi * m_elapsed / m_cycle))
-    //   else:     slide once and stay, e.g. m_offset * MathUtils::SmoothStep(m_elapsed / m_cycle)
-    (void)dt;
-    (void)state;
+    m_elapsed += dt;
+    const float cycle = m_cycle > kMinTime ? m_cycle : kMinTime;
+
+    if (m_pingPong)
+    {
+        // There and back forever: 0 -> offset -> 0 once per cycle.
+        state.offset = m_offset * Wave01(m_elapsed / cycle);
+    }
+    else
+    {
+        // Slide once with ease-in-out, then stay.
+        state.offset = m_offset * MathUtils::SmoothStep(m_elapsed / cycle);
+    }
 }
 
 // ---------------------------------------------------------------- Scale
@@ -78,10 +107,10 @@ ScaleAnimation::ScaleAnimation(float minScale, float maxScale, float pulsesPerSe
 
 void ScaleAnimation::Update(float dt, AnimState& state)
 {
-    // TODO(WP2): advance m_elapsed and pulse state.scale (uniform) between m_min and m_max,
-    //   m_rate pulses per second (a sine wave mapped to 0..1 works well).
-    (void)dt;
-    (void)state;
+    // Uniform pulse min -> max -> min, m_rate times per second.
+    m_elapsed += dt;
+    const float t = Wave01(m_elapsed * m_rate);
+    state.scale = glm::vec3(MathUtils::Lerp(m_min, m_max, t));
 }
 
 // ---------------------------------------------------------------- Color
@@ -93,10 +122,22 @@ ColorAnimation::ColorAnimation(const glm::vec4& fromColor, const glm::vec4& toCo
 
 void ColorAnimation::Update(float dt, AnimState& state)
 {
-    // TODO(WP2): advance m_elapsed and blend state.tint from m_from to m_to
-    //   (glm::mix). pingPong: back and forth m_rate times per second; else fade once and hold.
-    (void)dt;
-    (void)state;
+    m_elapsed += dt;
+
+    float t;
+    if (m_pingPong)
+    {
+        // from -> to -> from, m_rate times per second.
+        t = Wave01(m_elapsed * m_rate);
+    }
+    else
+    {
+        // Fade once (takes 1 / m_rate seconds), then hold the target colour.
+        const float rate = m_rate > kMinTime ? m_rate : kMinTime;
+        t = MathUtils::SmoothStep(m_elapsed * rate);
+    }
+
+    state.tint = glm::mix(m_from, m_to, t);
 }
 
 // ---------------------------------------------------------------- Hinge
@@ -108,11 +149,11 @@ HingeAnimation::HingeAnimation(float openAngleDeg, float openSeconds, const glm:
 
 void HingeAnimation::Update(float dt, AnimState& state)
 {
-    // TODO(WP2): advance m_elapsed and open smoothly, then hold:
-    //   t = SmoothStep(m_elapsed / m_seconds); state.rotationDeg = normalized m_axis * (m_angle * t)
-    //   (SceneObject::pivot decides where the hinge is.)
-    (void)dt;
-    (void)state;
+    // Open smoothly around SceneObject::pivot, then hold the open angle.
+    m_elapsed += dt;
+    const float seconds = m_seconds > kMinTime ? m_seconds : kMinTime;
+    const float t = MathUtils::SmoothStep(m_elapsed / seconds);
+    state.rotationDeg = SafeAxis(m_axis) * (m_angle * t);
 }
 
 // ---------------------------------------------------------------- Composite

@@ -17,15 +17,27 @@ Interactable::~Interactable() = default;
 bool Interactable::CanTrigger(const glm::vec3& playerPosition, const glm::vec3& playerLookDir,
                               const glm::vec3& objectCenter) const
 {
-    // TODO(WP2): return true only if BOTH hold:
-    //   1) DistanceTo(playerPosition, objectCenter) <= m_settings.triggerDistance
-    //   2) MathUtils::AngleBetweenDeg(playerLookDir, objectCenter - playerPosition) <= m_settings.triggerAngleDeg
-    //      (decide as a team: compare on the floor plane only (y = 0) so looking up/down
-    //       doesn't matter, or in 3D. Floor plane is easier to play.)
-    (void)playerPosition;
-    (void)playerLookDir;
-    (void)objectCenter;
-    return false;
+    // Spec: E works only inside BOTH the object's distance AND its viewing angle.
+    // Team decision: everything is measured on the floor plane (y ignored), so the
+    // player does not have to look exactly up or down at small / tall objects.
+
+    // 1) Distance
+    const float distance = DistanceTo(playerPosition, objectCenter);
+    if (distance > m_settings.triggerDistance) return false;
+
+    // Standing (almost) on the centre: any view direction counts as "looking at it".
+    if (distance < 0.05f) return true;
+
+    // 2) Viewing angle between where the player looks and where the object is
+    const glm::vec3 lookFlat(playerLookDir.x, 0.0f, playerLookDir.z);
+    const glm::vec3 toObjectFlat(objectCenter.x - playerPosition.x, 0.0f,
+                                 objectCenter.z - playerPosition.z);
+
+    // Looking straight up / down has no floor direction: do not trigger.
+    if (glm::length(lookFlat) < 1e-4f) return false;
+
+    const float angle = MathUtils::AngleBetweenDeg(lookFlat, toObjectFlat);
+    return angle <= m_settings.triggerAngleDeg;
 }
 
 float Interactable::DistanceTo(const glm::vec3& playerPosition, const glm::vec3& objectCenter) const
@@ -35,15 +47,24 @@ float Interactable::DistanceTo(const glm::vec3& playerPosition, const glm::vec3&
 
 CameraPose Interactable::ComputeCameraPose(const glm::vec3& objectCenter) const
 {
-    // TODO(WP2): place the camera on a sphere around the object using m_settings.camera:
-    //   target   = objectCenter + camera.targetOffset
-    //   position = target + camera.distance * (cos(pitch) * sin(yaw), sin(pitch), cos(pitch) * cos(yaw))
-    //   fovDeg   = camera.fovDeg
-    // Tune distance/fov per object so it "occupies most of the camera's view".
+    // Camera on a sphere around the object (world axes, same values WP4 tuned):
+    //   yaw 0 = on the +Z side, yaw 90 = on the +X side, pitch > 0 = above looking down.
+    const InteractionCamera& cam = m_settings.camera;
+
+    // Keep away from straight up / down so lookAt never flips.
+    const float pitch = glm::radians(glm::clamp(cam.pitchDeg, -85.0f, 85.0f));
+    const float yaw = glm::radians(cam.yawDeg);
+    const float distance = cam.distance > 0.1f ? cam.distance : 0.1f;
+
+    const glm::vec3 direction(std::cos(pitch) * std::sin(yaw),
+                              std::sin(pitch),
+                              std::cos(pitch) * std::cos(yaw));
+
     CameraPose pose;
-    pose.target = objectCenter + m_settings.camera.targetOffset;
-    pose.position = pose.target + glm::vec3(0.0f, 0.0f, m_settings.camera.distance);  // placeholder: straight in front
-    pose.fovDeg = m_settings.camera.fovDeg;
+    pose.target = objectCenter + cam.targetOffset;
+    pose.position = pose.target + direction * distance;
+    pose.up = glm::vec3(0.0f, 1.0f, 0.0f);
+    pose.fovDeg = glm::clamp(cam.fovDeg, 10.0f, 90.0f);
     return pose;
 }
 
