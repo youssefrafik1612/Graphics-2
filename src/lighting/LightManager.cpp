@@ -54,7 +54,18 @@ void LightManager::HandleInput(const Input& input)
     //   Keys::Flashlight                  -> flashlightOn = !flashlightOn
     //   Keys::SunToggle                   -> sunOn = !sunOn
     // Use input.WasPressed(key) for toggles and input.IsDown(key) for holding.
-    (void)input;
+    if (input.WasPressed(Keys::LightBrighter))
+        userBrightness = std::min(userBrightness + 0.1f, 3.0f);
+    if (input.WasPressed(Keys::LightDimmer))
+        userBrightness = std::max(userBrightness - 0.1f, 0.1f);
+    if (input.WasPressed(Keys::LightColor))
+        colorPreset = (colorPreset + 1) % 5;
+    if (input.WasPressed(Keys::SunToggle))
+        sunOn = !sunOn;
+    if (input.WasPressed(Keys::Flashlight))
+        flashlightOn = !flashlightOn;
+    if (input.WasPressed(Keys::LightAuto))
+        autoAnimate = !autoAnimate;
 }
 
 void LightManager::Update(float dt, float timeSeconds, const Player& player)
@@ -67,22 +78,100 @@ void LightManager::Update(float dt, float timeSeconds, const Player& player)
         m_spots = m_baseSpots;
     }
 
+    m_dir.enabled = m_dir.enabled && sunOn;
+    m_dir.intensity *= userBrightness;
+    for (PointLight& light : m_points)
+        light.intensity *= userBrightness;
+    for (SpotLight& light : m_spots)
+    {
+        light.intensity *= userBrightness;
+        if (light.attachToPlayer)
+            light.enabled = light.enabled && flashlightOn;
+    }
+
+    if (colorPreset != 0)
+    {
+        const glm::vec3 palette[] = {
+            {1.0f, 0.75f, 0.45f},  // warm bulb
+            {1.0f, 0.20f, 0.15f},  // red
+            {0.30f, 1.0f, 0.40f},  // green
+            {0.65f, 0.30f, 1.0f}   // purple
+        };
+        for (PointLight& light : m_points)
+            light.color = palette[colorPreset - 1];
+    }
+
+    if (autoAnimate)
+    {
+        int i = 0;
+        for (PointLight& light : m_points)
+        {
+            if (light.flicker)
+            {
+                float noise = MathUtils::Noise1D(timeSeconds * 12.0f);
+                light.intensity *= 0.55f + 0.45f * noise;
+            }
+            else
+            {
+                light.intensity *= 0.75f + 0.25f * std::sin(timeSeconds * 2.0f + i);
+            }
+            i++;
+        }
+    }
+
+    //Dimming
+    m_dir.intensity *= m_effects.dim;
+    for (PointLight& light : m_points)
+        light.intensity *= m_effects.dim;
+
+    for (SpotLight& light : m_spots)
+        light.intensity *= m_effects.dim;
+
+    //Horror tint
+    m_dir.color *= m_effects.tint;
+    for (PointLight& light : m_points)
+        light.color *= m_effects.tint;
+
+    for (SpotLight& light : m_spots)
+        light.color *= m_effects.tint;
+
+    //Horror flickering
+    float noise = MathUtils::Noise1D(timeSeconds * 15.0f);
+    float flickerAmount = 1.0f - m_effects.flicker * (0.5f + 0.5f * noise);
+    m_dir.intensity *= flickerAmount;
+    for (PointLight& light : m_points)
+        light.intensity *= flickerAmount;
+
+    for (SpotLight& light : m_spots)
+        light.intensity *= flickerAmount;
+
+    //Swaying
+    for (SpotLight& light : m_spots)
+    {
+        if (!light.attachToPlayer)
+        {
+            light.direction.x += std::sin(timeSeconds * 2.0f) * m_effects.sway;
+            light.direction = glm::normalize(light.direction);
+        }
+    }
     // TODO(WP3): build the current lights on top of the base, in this order:
-    //  1) user controls: multiply intensities by userBrightness, apply colour preset
-    //     (colorPreset) to the point lights, m_dir.enabled = sunOn,
-    //     spot lights with attachToPlayer: enabled = flashlightOn.
     //  2) automatic animation when autoAnimate is true ("light sources change their
     //     colour intensities automatically"). Circus ideas:
     //       Big Top:   string lights pulse slowly; marquee light "chases" (intensity wave)
     //       Backstage: the fluorescent tube (2nd point light) flickers with
     //                  MathUtils::Noise1D(timeSeconds * 12); the vanity bulbs buzz
     //     Tip: make the bulb models flicker too: scene object ->emissive follows the light.
-    //  3) horror: apply m_effects (dim, flicker, sway, tint) to every light.
-    //  4) flashlight: for spot lights with attachToPlayer, set
     //     position = player.GetEyePosition() and direction = player.GetLookDirection().
+    for (SpotLight& light : m_spots)
+    {
+        if (light.attachToPlayer)
+        {
+            light.position = player.GetEyePosition();
+            light.direction = player.GetLookDirection();
+        }
+    }
+
     (void)dt;
-    (void)timeSeconds;
-    (void)player;
 }
 
 void LightManager::Upload(const Shader& s) const

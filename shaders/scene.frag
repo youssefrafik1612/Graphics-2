@@ -111,7 +111,8 @@ void main()
 
     // Fog.
     float dist = length(viewPos - FragPos);
-    float fogFactor = 1.0 - exp(-(fogDensity * dist) * (fogDensity * dist));
+    float density = fogDensity + 0.08 * horrorAmount;
+    float fogFactor = 1.0 - exp(-(density * dist) * (density * dist));
     result = mix(result, fogColor, clamp(fogFactor, 0.0, 1.0));
 
     FragColor = vec4(result, texColor.a * objectTint.a);
