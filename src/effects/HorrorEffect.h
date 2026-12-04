@@ -47,8 +47,8 @@ public:
     float shakeStrength = 0.05f;  // metres
     float shakeSpeed    = 14.0f;  // noise frequency
     float rollStrength  = 2.0f;   // degrees
-    float lightDim      = 0.35f;  // light multiplier at full horror
-    float flicker       = 0.7f;   // 0..1
+    float lightDim      = 0.8f;  // light multiplier at full horror
+    float flicker       = 0.55f;   // 0..1
     float sway          = 0.5f;   // 0..1
     float creepSpeed    = 0.4f;   // object animation speed
 
