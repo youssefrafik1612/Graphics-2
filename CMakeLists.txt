@@ -15,6 +15,7 @@ project(Project2 LANGUAGES C CXX)
 #   New .cpp/.h files under src/ are picked up automatically.
 # =====================================================================
 
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)  # build/<preset>/compile_commands.json: VS Code IntelliSense reads it
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
