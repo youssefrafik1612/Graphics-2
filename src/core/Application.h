@@ -28,6 +28,7 @@ class Application
 public:
     // Optional arguments (handy for testing and for report screenshots):
     //   --scene 2             start in scene 2 (Backstage) instead of scene 1
+    //   --view top            start in a view: third | top | front | side
     //   --frames N            quit after N frames
     //   --screenshot out.bmp  with --frames: save the last frame as a .bmp
     int Run(int argc, char** argv);
@@ -73,6 +74,7 @@ private:
     int   m_titleFrames = 0;
     float m_fps = 0.0f;
     int         m_startScene = 0;   // --scene N (stored 0-based)
+    std::string m_startView;        // --view third|top|front|side
     long        m_frameLimit = -1;  // --frames N
     std::string m_screenshotPath;   // --screenshot file.bmp
 };

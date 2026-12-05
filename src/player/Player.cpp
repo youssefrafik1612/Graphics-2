@@ -15,6 +15,13 @@ void Player::SetModel(Model* model)
 {
     m_body.model = model;
     m_body.FitToHeight(Config::kPlayerModelHeight);
+    if (model && model->IsFallback())
+    {
+        // the player model is missing: shape the placeholder cube like a person (0.5 x 1.8 x 0.3 m)
+        // instead of a 1.8 m cube, so the third-person camera can still be tested.
+        m_body.transform.scale = glm::vec3(0.5f, Config::kPlayerModelHeight, 0.3f);
+        m_body.CenterOnFloor();
+    }
     SyncBody();
 }
 
@@ -32,27 +39,39 @@ void Player::Update(const Input& input, float dt, const Scene& scene)
 {
     m_hitBoundary = false;
 
-    // ---- TEMP basic controls so the whole team can walk around from day one ----
-    // Turning (arrow keys).
+    // ---- turning (arrow keys), time-based ----
     m_yawDeg   += input.Axis(Keys::TurnRight, Keys::TurnLeft) * turnSpeedDeg * dt;
     m_pitchDeg += input.Axis(Keys::LookUp, Keys::LookDown) * pitchSpeedDeg * dt;
     m_pitchDeg  = glm::clamp(m_pitchDeg, -maxPitchDeg, maxPitchDeg);
+    if (m_yawDeg > 360.0f)  m_yawDeg -= 360.0f;   // keep the number small
+    if (m_yawDeg < -360.0f) m_yawDeg += 360.0f;
 
-    // Moving (W/A/S/D), time-based: speed * dt.
+    // ---- moving (W/A/S/D), time-based: speed * dt, same speed at any frame rate ----
     glm::vec3 move = GetForward() * input.Axis(Keys::Forward, Keys::Backward)
                    + GetRight()   * input.Axis(Keys::Right, Keys::Left);
     m_isMoving = glm::length(move) > 0.0f;
     if (m_isMoving)
-        m_position += glm::normalize(move) * moveSpeed * dt;
+    {
+        const float speed = moveSpeed * (input.IsDown(Keys::Sprint) ? sprintMultiplier : 1.0f);
+        const glm::vec3 step = glm::normalize(move) * speed * dt;
 
-    // TODO(WP1): finish the movement rules:
-    //  1) boundaries (spec): keep the player inside scene.GetBounds() using
-    //     Bounds::Clamp(m_position, radius); set m_hitBoundary = true when it had to clamp.
-    //  2) don't walk through solid furniture: if scene.CollidesWithObjects(newPos, radius),
-    //     cancel (or slide along) that part of the move.
-    //  3) Keys::Sprint multiplies the speed by sprintMultiplier.
-    //  4) optional polish: smooth acceleration, head bob while walking.
-    (void)scene;
+        // Solid furniture: try the X and Z parts of the step separately, so the
+        // player slides along an object instead of sticking to it. If we already
+        // overlap something (e.g. spawned inside it), allow moving out.
+        const bool stuck = scene.CollidesWithObjects(m_position, radius);
+        glm::vec3 tryX = m_position + glm::vec3(step.x, 0.0f, 0.0f);
+        if (stuck || !scene.CollidesWithObjects(tryX, radius)) m_position = tryX;
+        glm::vec3 tryZ = m_position + glm::vec3(0.0f, 0.0f, step.z);
+        if (stuck || !scene.CollidesWithObjects(tryZ, radius)) m_position = tryZ;
+    }
+
+    // ---- boundaries (spec): never leave the room (left, right, forward, backward) ----
+    const glm::vec3 clamped = scene.GetBounds().Clamp(m_position, radius);
+    if (clamped.x != m_position.x || clamped.z != m_position.z)
+    {
+        m_hitBoundary = true;  // the Application plays the "bump" sound once
+        m_position = clamped;
+    }
 
     SyncBody();
 }

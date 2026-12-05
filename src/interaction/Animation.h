@@ -124,6 +124,57 @@ private:
 
 // Runs several animations at the same time (e.g. spin AND change colour).
 // Children should write different fields (rotation vs tint...), otherwise the last one wins.
+// Scary light switch for a lit object: dying-bulb stutter (random on/off) for
+// `stutterSeconds`, total blackout for `blackoutSeconds`, then it slams on in
+// `finalColor` and pulses like a heartbeat. Objects with the same settings flicker in sync.
+class FlickerAnimation : public Animation
+{
+public:
+    FlickerAnimation(const glm::vec4& onColor, const glm::vec4& finalColor,
+                     float stutterSeconds, float blackoutSeconds);
+    AnimationType Type() const override { return AnimationType::Color; }
+    void Update(float dt, AnimState& state) override;
+
+private:
+    glm::vec4 m_on;
+    glm::vec4 m_final;
+    float     m_stutter;
+    float     m_blackout;
+};
+
+// Waits `delaySeconds`, then runs `child` (e.g. a door opens first, then something jumps out).
+class DelayedAnimation : public Animation
+{
+public:
+    DelayedAnimation(float delaySeconds, std::unique_ptr<Animation> child);
+    AnimationType Type() const override;
+    void CollectTypes(std::vector<AnimationType>& out) const override;
+    void Start(AnimState& state) override;
+    void Update(float dt, AnimState& state) override;
+    void Reset(AnimState& state) override;
+
+private:
+    float                      m_delay;
+    std::unique_ptr<Animation> m_child;
+    bool                       m_childStarted = false;
+};
+
+// Jump scare: shoots by `offset` metres while growing to `scale`, in `seconds`, with a
+// punchy ease-out (fast start, sudden stop), then holds. Translate + Scale in one.
+class PopAnimation : public Animation
+{
+public:
+    PopAnimation(const glm::vec3& offset, float scale, float seconds);
+    AnimationType Type() const override { return AnimationType::Translate; }
+    void CollectTypes(std::vector<AnimationType>& out) const override;
+    void Update(float dt, AnimState& state) override;
+
+private:
+    glm::vec3 m_offset;
+    float     m_scale;
+    float     m_seconds;
+};
+
 class CompositeAnimation : public Animation
 {
 public:

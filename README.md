@@ -32,7 +32,7 @@ Every `.cpp` compiles and runs today. Each person fills in the `TODO(WP#)` parts
 * At startup the console prints a **requirement checklist** (8 models per scene, no reused models,
   textures, 4 interactables, light types). Keep it green.
 * Command-line options:
-  * `--scene 2` starts in Backstage.
+  * `--scene 2` starts in Backstage; `--view third|top|front|side` starts in that camera view.
   * `--frames 300` quits after 300 frames (smoke test).
   * `--screenshot shot.bmp` (with `--frames`) saves the last frame, for the report and the video thumbnail.
 

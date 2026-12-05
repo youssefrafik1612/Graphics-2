@@ -1,0 +1,60 @@
+newmtl m0
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.15 0.15 0.15
+map_Kd hvgirl_mat0.png
+newmtl m1
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.15 0.15 0.15
+map_Kd hvgirl_mat1.png
+newmtl m2
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.15 0.15 0.15
+map_Kd hvgirl_mat2.png
+newmtl m3
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.15 0.15 0.15
+map_Kd hvgirl_mat3.png
+newmtl m4
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.15 0.15 0.15
+map_Kd hvgirl_mat4.png
+newmtl m5
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.15 0.15 0.15
+map_Kd hvgirl_mat5.png
+newmtl m6
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.15 0.15 0.15
+map_Kd hvgirl_mat6.png
+newmtl m7
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.15 0.15 0.15
+map_Kd hvgirl_mat7.png
+newmtl m8
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.15 0.15 0.15
+map_Kd hvgirl_mat8.png
+newmtl m9
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.15 0.15 0.15
+map_Kd hvgirl_mat9.png
+newmtl m10
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.15 0.15 0.15
+map_Kd hvgirl_mat10.png
+newmtl m11
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.15 0.15 0.15
+map_Kd hvgirl_mat11.png

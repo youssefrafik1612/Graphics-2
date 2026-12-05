@@ -19,7 +19,7 @@ namespace Config
 
     // ---- player ----
     // The visitor who sneaks into the closed circus at night (a human model, ~1.8 m).
-    constexpr const char* kPlayerModelPath = "assets/models/player/player.glb";
+    constexpr const char* kPlayerModelPath = "assets/models/player/player.obj";
     constexpr float kPlayerMoveSpeed   = 3.0f;   // metres per second
     constexpr float kPlayerSprintMul   = 1.8f;   // speed multiplier while Keys::Sprint is held
     constexpr float kPlayerTurnSpeed   = 90.0f;  // degrees per second (arrow left/right)

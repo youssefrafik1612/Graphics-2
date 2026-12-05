@@ -3,6 +3,7 @@
 #include "core/ResourceManager.h"
 #include "interaction/Animation.h"
 #include "interaction/Interactable.h"
+#include "render/Model.h"
 
 #include <cmath>
 #include <memory>
@@ -260,33 +261,75 @@ void BackstageScene::Load(ResourceManager& res)
         // Sharp scale jump (position lunge is PLANNED — Scale API has no offset field).
         jester.MakeInteractable(s, std::unique_ptr<Animation>(new ScaleAnimation(1.0f, 1.55f, 2.4f)));
     }
-    {   // 5) Old wardrobe scare (NEW). E-configured slam/open; true door mesh hinge PLANNED.
-        SceneObject& wardrobe = AddObject("Old wardrobe", res.GetModel("assets/models/backstage/old_wardrobe/old_wardrobe.glb"));
+    {   // 5) Old wardrobe: both doors swing open and a clown face lunges at the camera.
+        // The model's doors are separate parts, so ONE file is drawn as 3 objects: the body
+        // (doors hidden) + each door (only its own part). Only the body counts as a model.
+        Model* wardrobeModel = res.GetModel("assets/models/backstage/old_wardrobe/old_wardrobe.glb", true);
+        SceneObject& wardrobe = AddObject("Old wardrobe", wardrobeModel);
         wardrobe.At(-3.05f, 0.0f, -4.55f).RotateY(90.0f).FitInside(glm::vec3(1.35f, 2.15f, 0.85f)).Solid(0.7f);
-        // Pivot near the left door edge (object-space) for HingeAnimation.
-        wardrobe.pivot = glm::vec3(-0.55f, 1.0f, 0.0f);
+        wardrobe.hidePart = "door";
+
+        const glm::vec3 modelCenter = wardrobeModel->BoundsCenter();
+        float frontSign = 1.0f;  // which way the doors face in the model (+Z or -Z)
+        glm::vec3 dmn, dmx;
+        if (wardrobeModel->PartBounds("door", dmn, dmx) && (dmn.z + dmx.z) * 0.5f < modelCenter.z)
+            frontSign = -1.0f;
+
+        // A door: same placement as the body, only its own part, hinged on its OUTER edge,
+        // opening outward (left door turns one way, right door the other).
+        auto makeDoor = [&](const char* objectName, const char* part, float& openAngle) -> SceneObject* {
+            glm::vec3 mn, mx;
+            if (!wardrobeModel->PartBounds(part, mn, mx)) return nullptr;
+            SceneObject& door = AddObject(objectName, wardrobeModel);
+            door.transform = wardrobe.transform;
+            door.modelOffset = wardrobe.modelOffset;
+            door.onlyPart = part;
+            door.countsAsImportedModel = false;  // same file as the body, not a second model
+            const bool leftSide = (mn.x + mx.x) * 0.5f < modelCenter.x;
+            const float hingeX = leftSide ? mn.x : mx.x;
+            door.pivot = wardrobe.ModelToObjectSpace(glm::vec3(hingeX, (mn.y + mx.y) * 0.5f, (mn.z + mx.z) * 0.5f));
+            openAngle = (leftSide ? -110.0f : 110.0f) * frontSign;
+            return &door;
+        };
+        float leftAngle = 0.0f, rightAngle = 0.0f;
+        SceneObject* leftDoor = makeDoor("Wardrobe door left", "door_left", leftAngle);
+        SceneObject* rightDoor = makeDoor("Wardrobe door right", "door_right", rightAngle);
+
+        // The face waits inside, behind the closed doors (a generated panel, not a model).
+        const glm::vec3 inside = glm::vec3(wardrobe.GetModelMatrix() *
+            glm::vec4(modelCenter.x, wardrobeModel->BoundsMin().y + 0.55f * wardrobeModel->BoundsSize().y, modelCenter.z, 1.0f));
+        SceneObject& face = AddBox(res, "Scare face", glm::vec3(0.62f, 0.62f, 0.01f), inside,
+                                   "assets/textures/backstage/scare_face.png", 0.0f);
+        face.transform.rotationDeg = wardrobe.transform.rotationDeg;  // faces out of the wardrobe
+        face.Glow(0.9f, 0.9f, 0.9f);                                  // lit from within: readable in the dark
+        const float yaw = glm::radians(wardrobe.transform.rotationDeg.y);
+        const glm::vec3 outward = glm::vec3(std::sin(yaw), 0.0f, std::cos(yaw)) * frontSign;
+
         InteractableSettings s;
         s.prompt = "Press E to open the wardrobe";
         s.triggerDistance = 2.2f;
         s.triggerAngleDeg = 40.0f;
         s.camera.distance = 2.4f;
-        s.camera.yawDeg = 90.0f;
-        s.camera.pitchDeg = 6.0f;
+        s.camera.yawDeg = 90.0f;      // straight in front of the doors
+        s.camera.pitchDeg = 4.0f;
         s.camera.fovDeg = 45.0f;
-        s.duration = 2.2f;
+        s.duration = 2.6f;
         s.cameraMoveTime = 0.4f;
-        s.sound = "assets/sounds/wardrobe_slam.wav";
-        // Whole-object hinge approximates a door slam open (per-door meshes need WP2).
-        wardrobe.MakeInteractable(s, std::unique_ptr<Animation>(
-            new HingeAnimation(75.0f, 0.35f)));
+        s.sound = "assets/sounds/clown_scare_laugh.wav";
+        Interactable* scare = wardrobe.MakeInteractable(s, nullptr);  // the body itself stays still
+        if (leftDoor)  scare->AddLinked(*leftDoor,  std::unique_ptr<Animation>(new HingeAnimation(leftAngle, 0.35f)));
+        if (rightDoor) scare->AddLinked(*rightDoor, std::unique_ptr<Animation>(new HingeAnimation(rightAngle, 0.35f)));
+        // Doors fly open, a beat, then the face shoots 1.25 m at the camera and grows x1.9.
+        scare->AddLinked(face, std::unique_ptr<Animation>(
+            new DelayedAnimation(0.3f, std::unique_ptr<Animation>(new PopAnimation(outward * 1.25f, 1.9f, 0.22f)))));
     }
 
     // ---------------------------------------------------------------- lights (hard cap: 4 point, 2 spot)
     DirectionalLight& leak = m_lights.Directional();
-    leak.direction = glm::vec3(0.15f, -1.0f, 0.1f);
+    leak.direction = glm::vec3(0.5f, -1.0f, 0.35f);  // slanted: clear lit side + shadow side
     leak.color = glm::vec3(0.22f, 0.26f, 0.42f);
-    leak.intensity = 0.06f;
-    leak.ambient = 0.11f;
+    leak.intensity = 0.4f;    // clearly visible (spec), still cold and dim
+    leak.ambient = 0.15f;
 
     // 1) Vanity bulbs — cursed warm key (spawn-left mirror corner)
     PointLight vanityBulbs;

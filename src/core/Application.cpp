@@ -62,6 +62,7 @@ int Application::Run(int argc, char** argv)
         if (std::strcmp(argv[i], "--frames") == 0)     m_frameLimit = std::atol(argv[i + 1]);
         if (std::strcmp(argv[i], "--screenshot") == 0) m_screenshotPath = argv[i + 1];
         if (std::strcmp(argv[i], "--scene") == 0)      m_startScene = std::atoi(argv[i + 1]) - 1;
+        if (std::strcmp(argv[i], "--view") == 0)       m_startView = argv[i + 1];
     }
 
     if (!Init(argc > 0 ? argv[0] : nullptr))
@@ -70,6 +71,10 @@ int Application::Run(int argc, char** argv)
         return 1;
     }
     if (m_startScene > 0) SwitchScene(m_startScene);  // --scene 2 starts Backstage directly
+    if (m_startView == "third") m_camera.SetViewMode(ViewMode::ThirdPerson);
+    if (m_startView == "top")   m_camera.SetViewMode(ViewMode::Top);
+    if (m_startView == "front") m_camera.SetViewMode(ViewMode::Front);
+    if (m_startView == "side")  m_camera.SetViewMode(ViewMode::Side);
 
     long frame = 0;
     double last = glfwGetTime();

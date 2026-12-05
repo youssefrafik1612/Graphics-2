@@ -186,3 +186,106 @@ void CompositeAnimation::Reset(AnimState& state)
     for (auto& c : m_children) c->Reset(state);
     Animation::Reset(state);
 }
+
+// ---------------------------------------------------------------- Delayed
+
+DelayedAnimation::DelayedAnimation(float delaySeconds, std::unique_ptr<Animation> child)
+    : m_delay(delaySeconds), m_child(std::move(child))
+{
+}
+
+AnimationType DelayedAnimation::Type() const
+{
+    return m_child ? m_child->Type() : AnimationType::Composite;
+}
+
+void DelayedAnimation::CollectTypes(std::vector<AnimationType>& out) const
+{
+    if (m_child) m_child->CollectTypes(out);
+}
+
+void DelayedAnimation::Start(AnimState& state)
+{
+    Animation::Start(state);
+    m_childStarted = false;
+}
+
+void DelayedAnimation::Update(float dt, AnimState& state)
+{
+    m_elapsed += dt;
+    if (!m_child || m_elapsed < m_delay) return;
+    if (!m_childStarted)
+    {
+        m_child->Start(state);
+        m_childStarted = true;
+        return;
+    }
+    m_child->Update(dt, state);
+}
+
+void DelayedAnimation::Reset(AnimState& state)
+{
+    if (m_child) m_child->Reset(state);
+    m_childStarted = false;
+    Animation::Reset(state);
+}
+
+// ---------------------------------------------------------------- Pop
+
+PopAnimation::PopAnimation(const glm::vec3& offset, float scale, float seconds)
+    : m_offset(offset), m_scale(scale), m_seconds(seconds > 0.0f ? seconds : 0.01f)
+{
+}
+
+void PopAnimation::CollectTypes(std::vector<AnimationType>& out) const
+{
+    out.push_back(AnimationType::Translate);
+    out.push_back(AnimationType::Scale);
+}
+
+void PopAnimation::Update(float dt, AnimState& state)
+{
+    m_elapsed += dt;
+    const float t = MathUtils::Clamp01(m_elapsed / m_seconds);
+    const float k = 1.0f - (1.0f - t) * (1.0f - t) * (1.0f - t);  // ease-out cubic: lunges, then stops dead
+    state.offset = m_offset * k;
+    state.scale = glm::vec3(MathUtils::Lerp(1.0f, m_scale, k));
+}
+
+// ---------------------------------------------------------------- Flicker
+
+FlickerAnimation::FlickerAnimation(const glm::vec4& onColor, const glm::vec4& finalColor,
+                                   float stutterSeconds, float blackoutSeconds)
+    : m_on(onColor), m_final(finalColor), m_stutter(stutterSeconds), m_blackout(blackoutSeconds)
+{
+}
+
+void FlickerAnimation::Update(float dt, AnimState& state)
+{
+    m_elapsed += dt;
+    const float t = m_elapsed;
+    if (t < m_stutter)
+    {
+        // Dying bulbs: a new random on/off decision 14 times a second, catching more
+        // often as they "warm up". Same time = same result, so linked objects stay in sync.
+        const float slot = std::floor(t * 14.0f);
+        const float chance = 0.3f + 0.45f * (t / m_stutter);
+        if (MathUtils::Hash(slot * 7.31f + 1.7f) < chance)
+            state.tint = m_on * (0.7f + 0.6f * MathUtils::Hash(slot * 3.17f + 9.2f));
+        else
+            state.tint = glm::vec4(0.12f, 0.12f, 0.12f, 1.0f);
+    }
+    else if (t < m_stutter + m_blackout)
+    {
+        state.tint = glm::vec4(0.03f, 0.03f, 0.03f, 1.0f);  // everything dies
+    }
+    else
+    {
+        // Slams on, then a heartbeat pulse: a strong beat and a weaker one, ~70 bpm.
+        const float k = t - m_stutter - m_blackout;
+        const float phase = k * 1.15f - std::floor(k * 1.15f);
+        const float beat = std::exp(-phase * 30.0f) + 0.6f * std::exp(-std::fabs(phase - 0.25f) * 30.0f);
+        state.tint = m_final * (0.85f + 0.45f * beat);
+    }
+    state.tint.a = 1.0f;
+}

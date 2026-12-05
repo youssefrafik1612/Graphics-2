@@ -28,9 +28,11 @@ SceneObject::~SceneObject() = default;
 
 glm::mat4 SceneObject::GetModelMatrix() const
 {
-    const glm::vec3 animOffset = interactionAnim.offset + horrorAnim.offset;
-    const glm::vec3 animRot    = interactionAnim.rotationDeg + horrorAnim.rotationDeg;
-    const glm::vec3 animScale  = interactionAnim.scale * horrorAnim.scale;
+    // Parts of one object (a statue's head, wardrobe doors) move with that object's horror layer.
+    const AnimState& horror = followHorrorOf ? followHorrorOf->horrorAnim : horrorAnim;
+    const glm::vec3 animOffset = interactionAnim.offset + horror.offset;
+    const glm::vec3 animRot    = interactionAnim.rotationDeg + horror.rotationDeg;
+    const glm::vec3 animScale  = interactionAnim.scale * horror.scale;
 
     // Bounding-box centre in scaled object space: anim scaling happens around it.
     const glm::vec3 boundsCenter = model ? model->BoundsCenter() : glm::vec3(0.0f);
@@ -109,11 +111,12 @@ void SceneObject::Draw(const Shader& shader) const
 {
     if (!visible || !model) return;
     shader.setMat4("model", GetModelMatrix());
-    shader.setVec4("objectTint", tint * interactionAnim.tint * horrorAnim.tint);
+    const AnimState& horror = followHorrorOf ? followHorrorOf->horrorAnim : horrorAnim;
+    shader.setVec4("objectTint", tint * interactionAnim.tint * horror.tint);
     shader.setVec3("emissive", emissive);
     shader.setFloat("highlight", highlight);
     shader.setFloat("material.shininess", shininess);
-    model->Draw(shader, overrideTexture);
+    model->Draw(shader, overrideTexture, onlyPart, hidePart);
 }
 
 Interactable* SceneObject::MakeInteractable(const InteractableSettings& settings, std::unique_ptr<Animation> animation)

@@ -5,6 +5,8 @@
 
 #include <glm/gtc/matrix_transform.hpp>
 
+#include <algorithm>
+
 void CameraController::Update(const Player& player, const Bounds& bounds, float dt, float aspect)
 {
     // 1) Where the camera is for the current view mode.
@@ -50,9 +52,20 @@ void CameraController::Update(const Player& player, const Bounds& bounds, float 
         }
     }
 
-    // 3) TODO(WP1): horror camera shake. Add m_shakeOffset to pose.position (and
-    //    pose.target so the view doesn't swing wildly) and roll pose.up by
-    //    m_shakeRollDeg around the view direction (glm::rotate on the up vector).
+    // 3) Horror camera shake (values come from HorrorEffect, zero when horror is off).
+    //    Move position and target together so the view trembles instead of swinging,
+    //    and roll the up vector around the view direction for an uneasy tilt.
+    pose.position += m_shakeOffset;
+    pose.target   += m_shakeOffset;
+    if (m_shakeRollDeg != 0.0f)
+    {
+        const glm::vec3 viewDir = pose.target - pose.position;
+        if (glm::length(viewDir) > 1e-5f)
+        {
+            const glm::mat4 roll = glm::rotate(glm::mat4(1.0f), glm::radians(m_shakeRollDeg), glm::normalize(viewDir));
+            pose.up = glm::normalize(glm::vec3(roll * glm::vec4(pose.up, 0.0f)));
+        }
+    }
 
     m_currentPose = pose;
     BuildMatrices(pose, aspect, ortho, bounds);
@@ -60,19 +73,21 @@ void CameraController::Update(const Player& player, const Bounds& bounds, float 
 
 void CameraController::PressViewButton(ViewMode planarView)
 {
-    // TODO(WP1): spec "the player must be able to return to normal navigation":
-    //   if planarView is already active -> SetViewMode(m_lastPerspective)
-    //   else                             -> SetViewMode(planarView)
-    // TEMP: just switch.
-    SetViewMode(planarView);
+    // Spec: "the player must be able to return to normal navigation":
+    // pressing the active planar button again goes back to the last perspective view.
+    if (!IsPlanarView(planarView)) return;
+    if (m_mode == planarView) SetViewMode(m_lastPerspective);
+    else                      SetViewMode(planarView);
 }
 
 void CameraController::PressPerspectiveButton()
 {
-    // TODO(WP1): from Top/Front/Side return to m_lastPerspective; otherwise toggle
-    //   FirstPerson <-> ThirdPerson.
-    // TEMP: plain toggle.
-    SetViewMode(m_mode == ViewMode::FirstPerson ? ViewMode::ThirdPerson : ViewMode::FirstPerson);
+    // From Top / Front / Side: back to normal navigation (the last perspective view).
+    // Otherwise: toggle the two perspective views, First <-> Third person.
+    if (IsPlanarView(m_mode))
+        SetViewMode(m_lastPerspective);
+    else
+        SetViewMode(m_mode == ViewMode::FirstPerson ? ViewMode::ThirdPerson : ViewMode::FirstPerson);
 }
 
 void CameraController::SetViewMode(ViewMode mode)
@@ -119,47 +134,87 @@ CameraPose CameraController::ComputeFirstPerson(const Player& player) const
 
 CameraPose CameraController::ComputeThirdPerson(const Player& player, const Bounds& bounds) const
 {
-    // TODO(WP1): over-the-shoulder camera, the player's upper body must be visible:
-    //   position = eye + right * offset.x + up * offset.y - lookDirection * offset.z
-    //   target   = eye + lookDirection * (a few metres)
-    //   keep the camera inside the room: bounds.Clamp(position, small margin)
-    //   (so walls never get between the camera and the player).
-    // TEMP: same as first person.
-    (void)bounds;
-    return ComputeFirstPerson(player);
+    // Over-the-shoulder camera: behind the eyes, a bit up and to the right, so the
+    // player's upper body is visible. It follows where the player looks (incl. pitch).
+    const glm::vec3 eye   = player.GetEyePosition();
+    const glm::vec3 look  = player.GetLookDirection();
+    const glm::vec3 right = player.GetRight();
+    const glm::vec3 up(0.0f, 1.0f, 0.0f);
+
+    // The "arm" goes from the shoulder backwards. Near a wall we shorten it (instead of
+    // letting the camera go through the wall), so a wall never hides the player.
+    const glm::vec3 shoulder = eye + right * thirdPersonOffset.x + up * thirdPersonOffset.y;
+    const float wallMargin = 0.2f;
+    float arm = thirdPersonOffset.z;
+    while (arm > 0.3f && !bounds.Contains(shoulder - look * arm, wallMargin))
+        arm -= 0.05f;
+
+    // 0 = full distance, 1 = squashed against the wall. When squashed, lift the camera
+    // a little and aim it more at the player's chest, so the upper body stays in frame.
+    const float closeness = glm::clamp(1.0f - arm / thirdPersonOffset.z, 0.0f, 1.0f);
+    const glm::vec3 farTarget  = eye + right * thirdPersonOffset.x + look * 4.0f - up * 0.6f;  // over the shoulder, looking a bit down
+    const glm::vec3 nearTarget = eye - up * 0.4f;                                   // the player's chest
+
+    CameraPose pose;
+    pose.position = shoulder - look * arm + up * (0.6f * closeness);
+    pose.target   = glm::mix(farTarget, nearTarget, closeness);
+
+    // Safety: always inside the room and below the ceiling.
+    pose.position = bounds.Clamp(pose.position, wallMargin);
+    pose.position.y = glm::clamp(pose.position.y, 0.3f, bounds.height - 0.2f);
+
+    pose.up = up;
+    pose.fovDeg = fovDeg;
+    return pose;
 }
 
 CameraPose CameraController::ComputePlanar(ViewMode mode, const Bounds& bounds) const
 {
-    // TODO(WP1): one pose per planar view, all looking at bounds.Center():
-    //   Top  : straight down from above the ceiling. up = (0,0,-1) (world-up is parallel to the view!)
-    //   Front: from the +Z side looking toward -Z. up = (0,1,0)
-    //   Side : from the +X side looking toward -X. up = (0,1,0)
-    //   Stand far enough away that the near plane doesn't cut the room.
-    // TEMP: every planar view is a top view.
-    (void)mode;
+    // All planar views look at the room's centre from far outside it (orthographic,
+    // so the distance doesn't change the size, it only keeps the room in front of the
+    // near plane). The renderer hides the ceiling / front wall / side wall in these views.
     const glm::vec3 c = bounds.Center();
+    const glm::vec3 size = bounds.Size();
+    const float away = std::max(size.x, std::max(size.y, size.z)) + 20.0f;
+
     CameraPose pose;
-    pose.position = glm::vec3(c.x, bounds.height + 20.0f, c.z);
-    pose.target = glm::vec3(c.x, 0.0f, c.z);
-    pose.up = glm::vec3(0.0f, 0.0f, -1.0f);
+    pose.target = c;
     pose.fovDeg = fovDeg;
+    switch (mode)
+    {
+    case ViewMode::Top:    // straight down; world-up is parallel to the view, so screen-up = -Z
+        pose.position = glm::vec3(c.x, bounds.height + away, c.z);
+        pose.up = glm::vec3(0.0f, 0.0f, -1.0f);
+        break;
+    case ViewMode::Front:  // from the +Z side (where the player enters) toward -Z
+        pose.position = glm::vec3(c.x, c.y, bounds.max.y + away);
+        pose.up = glm::vec3(0.0f, 1.0f, 0.0f);
+        break;
+    case ViewMode::Side:   // from the +X side toward -X
+    default:
+        pose.position = glm::vec3(bounds.max.x + away, c.y, c.z);
+        pose.up = glm::vec3(0.0f, 1.0f, 0.0f);
+        break;
+    }
     return pose;
 }
 
 glm::mat4 CameraController::ComputeOrtho(ViewMode mode, const Bounds& bounds, float aspect) const
 {
-    // TODO(WP1): spec "each view must frame the whole scene":
-    //   pick the two room dimensions this view sees (Top: x & z, Front: x & height,
-    //   Side: z & height), multiply by planarMargin, then widen whichever side is
-    //   needed so the box matches `aspect` (no stretching):
-    //     halfW = max(w/2, h/2 * aspect); halfH = halfW / aspect;
-    //   return glm::ortho(-halfW, halfW, -halfH, halfH, nearPlane, farPlane);
-    // TEMP: a fixed box that ignores the room size and the aspect ratio.
-    (void)mode;
-    (void)bounds;
-    (void)aspect;
-    return glm::ortho(-12.0f, 12.0f, -12.0f, 12.0f, nearPlane, farPlane);
+    // Spec: "each view must frame the whole scene". Pick the two room sizes this view
+    // sees, add a margin, then widen one side so the box matches the window shape
+    // (no stretching on any window size).
+    const glm::vec3 size = bounds.Size();  // x, height, z
+    float w = size.x, h = size.z;          // Top: x across, z up the screen
+    if (mode == ViewMode::Front) { w = size.x; h = size.y; }
+    if (mode == ViewMode::Side)  { w = size.z; h = size.y; }
+    w *= planarMargin;
+    h *= planarMargin;
+
+    if (aspect <= 0.0f) aspect = 1.0f;
+    const float halfW = std::max(w * 0.5f, h * 0.5f * aspect);
+    const float halfH = halfW / aspect;
+    return glm::ortho(-halfW, halfW, -halfH, halfH, nearPlane, farPlane);
 }
 
 void CameraController::BuildMatrices(const CameraPose& pose, float aspect, bool ortho, const Bounds& bounds)

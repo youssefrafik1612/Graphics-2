@@ -33,12 +33,25 @@ public:
     Model& operator=(const Model&) = delete;
 
     // Returns false (and prints why) if Assimp could not read the file.
-    bool Load(const std::string& projectRelativePath);
+    // keepParts = keep every named part separate (e.g. a wardrobe's doors), so a
+    // SceneObject can draw / animate one part on its own (SceneObject::onlyPart).
+    bool Load(const std::string& projectRelativePath, bool keepParts = false);
 
     // Wraps already-built meshes (primitives, fallback cube) as a Model.
     static std::unique_ptr<Model> FromMeshes(std::vector<Mesh> meshes, const std::string& name);
 
-    void Draw(const Shader& shader, unsigned int overrideDiffuse = 0) const;
+    // onlyPart / hidePart: draw only the meshes whose name contains onlyPart, and skip
+    // those whose name contains hidePart ("" = no filter).
+    void Draw(const Shader& shader, unsigned int overrideDiffuse = 0,
+              const std::string& onlyPart = "", const std::string& hidePart = "") const;
+
+    // For one-piece models: moves every triangle above height `y` (model units) into a new
+    // part called `upperName` (e.g. cut off a statue's head so it can move on its own).
+    // Does nothing if a part with that name already exists.
+    void SplitByHeight(float y, const std::string& upperName);
+
+    // Bounds of the meshes whose name contains `part` (model units). False if none match.
+    bool PartBounds(const std::string& part, glm::vec3& outMin, glm::vec3& outMax) const;
     void Release();
 
     bool   IsLoaded() const   { return m_loaded; }

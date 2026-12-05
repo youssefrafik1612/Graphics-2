@@ -77,12 +77,9 @@ bool SceneManager::ValidateRequirements() const
         std::set<int> animTypes;
         for (SceneObject* o : inter)
         {
-            if (Animation* anim = o->GetInteractable()->GetAnimation())
-            {
-                std::vector<AnimationType> types;
-                anim->CollectTypes(types);
-                for (AnimationType t : types) animTypes.insert(static_cast<int>(t));
-            }
+            std::vector<int> types;  // own animation + linked objects (doors, heads...)
+            o->GetInteractable()->CollectTypes(types);
+            animTypes.insert(types.begin(), types.end());
         }
         check(inter.size() >= 4, "interactable objects: " + std::to_string(inter.size()) + " (need 4)");
         check(animTypes.size() >= 2, "different animation types: " + std::to_string(animTypes.size()) + " (need several)");

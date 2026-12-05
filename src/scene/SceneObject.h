@@ -46,6 +46,9 @@ public:
     bool         countsAsImportedModel = true;  // false for generated ground / walls / ceiling
     float        collisionRadius = 0.0f;   // > 0: the player cannot walk through it (XZ circle, metres)
     unsigned int hiddenInViews = 0;        // ViewBit() mask, e.g. hide the ceiling in the Top view
+    std::string  onlyPart;                 // draw only the model parts whose name contains this ("" = all)
+    std::string  hidePart;                 // skip the model parts whose name contains this
+    const SceneObject* followHorrorOf = nullptr;  // parts of one object (head, doors): use that object's horrorAnim
 
     explicit SceneObject(std::string name = "", Model* model = nullptr);
     ~SceneObject();
@@ -57,6 +60,8 @@ public:
     glm::vec3 GetWorldCenter() const;   // bounding-box centre in world space (camera focus target)
     float     GetWorldHeight() const;   // metres
     float     GetWorldRadius() const;   // half of the larger floor footprint side, metres
+    // A point in the raw model's units -> object space in metres (the space pivot uses).
+    glm::vec3 ModelToObjectSpace(const glm::vec3& p) const { return transform.scale * (p + modelOffset); }
 
     // Uniform scale so the model is `height` metres tall, feet at transform.position.
     SceneObject& FitToHeight(float height);

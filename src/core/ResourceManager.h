@@ -23,7 +23,8 @@ public:
     ResourceManager& operator=(const ResourceManager&) = delete;
 
     // Cached model. Never returns nullptr: missing files give the fallback cube.
-    Model* GetModel(const std::string& path);
+    // keepParts: keep the model's named parts separate (see Model::Load), the first time it loads.
+    Model* GetModel(const std::string& path, bool keepParts = false);
 
     // Cached texture (mipmaps, GL_REPEAT). Missing files give the checker texture.
     unsigned int GetTexture(const std::string& path);

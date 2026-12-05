@@ -37,6 +37,7 @@ public:
     std::vector<unsigned int> indices;
     std::vector<MeshTexture>  textures;
     glm::vec3                 baseColor{1.0f};
+    std::string               name;   // part name from the file, e.g. "old-wardrobe_door_left"
     unsigned int              VAO = 0;
 
     Mesh() = default;

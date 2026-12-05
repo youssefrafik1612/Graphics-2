@@ -18,7 +18,7 @@ Model::Model(const std::string& projectRelativePath)
     Load(projectRelativePath);
 }
 
-bool Model::Load(const std::string& projectRelativePath)
+bool Model::Load(const std::string& projectRelativePath, bool keepParts)
 {
     Release();
     path = projectRelativePath;
@@ -30,6 +30,10 @@ bool Model::Load(const std::string& projectRelativePath)
     Assimp::Importer importer;
     // Drop point/line primitives: we only draw triangles.
     importer.SetPropertyInteger(AI_CONFIG_PP_SBP_REMOVE, aiPrimitiveType_POINT | aiPrimitiveType_LINE);
+    // Normally parts that share a material are merged into one mesh. keepParts stops
+    // that, so separate parts (doors, lids...) keep their own mesh and name.
+    if (keepParts)
+        importer.SetPropertyBool(AI_CONFIG_PP_PTV_KEEP_HIERARCHY, true);
 
     const unsigned int flags =
         aiProcess_Triangulate |            // quads / n-gons -> triangles
@@ -56,6 +60,12 @@ bool Model::Load(const std::string& projectRelativePath)
     if (!HasAllDiffuseTextures())
         std::cout << "  <-- WARNING: some meshes have no diffuse texture (set SceneObject::overrideTexture)";
     std::cout << "\n";
+    if (keepParts)
+    {
+        std::cout << "         parts:";
+        for (const Mesh& m : meshes) std::cout << " [" << m.name << "]";
+        std::cout << "\n";
+    }
     return m_loaded;
 }
 
@@ -70,10 +80,72 @@ std::unique_ptr<Model> Model::FromMeshes(std::vector<Mesh> meshList, const std::
     return model;
 }
 
-void Model::Draw(const Shader& shader, unsigned int overrideDiffuse) const
+void Model::Draw(const Shader& shader, unsigned int overrideDiffuse,
+                 const std::string& onlyPart, const std::string& hidePart) const
 {
     for (const Mesh& mesh : meshes)
+    {
+        if (!onlyPart.empty() && mesh.name.find(onlyPart) == std::string::npos) continue;
+        if (!hidePart.empty() && mesh.name.find(hidePart) != std::string::npos) continue;
         mesh.Draw(shader, overrideDiffuse);
+    }
+}
+
+void Model::SplitByHeight(float y, const std::string& upperName)
+{
+    for (const Mesh& m : meshes)
+        if (m.name == upperName) return;  // already split
+
+    std::vector<Mesh> result;
+    for (Mesh& src : meshes)
+    {
+        // Each side gets its own vertex list; old index -> new index per side.
+        std::vector<Vertex> verts[2];
+        std::vector<unsigned int> inds[2];
+        std::vector<int> remap[2] = { std::vector<int>(src.vertices.size(), -1),
+                                      std::vector<int>(src.vertices.size(), -1) };
+        for (size_t i = 0; i + 2 < src.indices.size(); i += 3)
+        {
+            const unsigned int a = src.indices[i], b = src.indices[i + 1], c = src.indices[i + 2];
+            const float centroidY = (src.vertices[a].Position.y + src.vertices[b].Position.y + src.vertices[c].Position.y) / 3.0f;
+            const int side = centroidY > y ? 1 : 0;
+            for (unsigned int v : { a, b, c })
+            {
+                if (remap[side][v] < 0)
+                {
+                    remap[side][v] = static_cast<int>(verts[side].size());
+                    verts[side].push_back(src.vertices[v]);
+                }
+                inds[side].push_back(static_cast<unsigned int>(remap[side][v]));
+            }
+        }
+        const std::string names[2] = { src.name, upperName };
+        for (int side = 0; side < 2; ++side)
+        {
+            if (inds[side].empty()) continue;
+            Mesh part(std::move(verts[side]), std::move(inds[side]), src.textures, src.baseColor);
+            part.name = names[side];
+            result.push_back(std::move(part));
+        }
+        src.Release();  // old GPU buffers (the textures are shared and kept)
+    }
+    meshes = std::move(result);
+}
+
+bool Model::PartBounds(const std::string& part, glm::vec3& outMin, glm::vec3& outMax) const
+{
+    bool found = false;
+    for (const Mesh& mesh : meshes)
+    {
+        if (mesh.name.find(part) == std::string::npos) continue;
+        for (const Vertex& v : mesh.vertices)
+        {
+            if (!found) { outMin = outMax = v.Position; found = true; }
+            outMin = glm::min(outMin, v.Position);
+            outMax = glm::max(outMax, v.Position);
+        }
+    }
+    return found;
 }
 
 void Model::Release()
@@ -158,7 +230,9 @@ Mesh Model::ProcessMesh(aiMesh* mesh, const aiScene* scene)
             baseColor = glm::vec3(c.r, c.g, c.b);
     }
 
-    return Mesh(std::move(vertices), std::move(indices), std::move(textures), baseColor);
+    Mesh result(std::move(vertices), std::move(indices), std::move(textures), baseColor);
+    result.name = mesh->mName.C_Str();
+    return result;
 }
 
 std::vector<MeshTexture> Model::LoadMaterialTextures(aiMaterial* material, int textureType,

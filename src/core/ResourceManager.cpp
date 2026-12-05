@@ -7,7 +7,7 @@
 #include <iostream>
 #include <vector>
 
-Model* ResourceManager::GetModel(const std::string& path)
+Model* ResourceManager::GetModel(const std::string& path, bool keepParts)
 {
     auto it = m_models.find(path);
     if (it != m_models.end()) return it->second.get();
@@ -15,7 +15,7 @@ Model* ResourceManager::GetModel(const std::string& path)
     std::unique_ptr<Model> model(new Model());
     bool ok = false;
     if (Paths::Exists(path))
-        ok = model->Load(path);
+        ok = model->Load(path, keepParts);
     else
         std::cerr << "[Resources] model file missing: " << path << "  (using a placeholder cube)\n";
 

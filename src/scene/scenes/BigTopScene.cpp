@@ -3,6 +3,8 @@
 #include "core/ResourceManager.h"
 #include "interaction/Animation.h"
 #include "interaction/Interactable.h"
+#include "render/Model.h"
+#include "render/Texture.h"
 
 #include <cmath>
 #include <memory>
@@ -198,10 +200,6 @@ void BigTopScene::Load(ResourceManager& res)
         }
     }
 
-    // Small backdrop behind the clown only — keep centre aisle / ring sightline clear.
-    AddBox(res, "Clown backdrop", glm::vec3(0.05f, 2.35f, 1.2f), glm::vec3(-7.85f, 1.7f, 6.25f),
-           "assets/textures/bigtop/poster_creepy_clown.jpg", 0.0f);
-
     // Abandoned toys / damaged prop scraps along the edges (generated dressing).
     AddBox(res, "Broken toy crate", glm::vec3(0.7f, 0.35f, 0.55f), glm::vec3(-6.4f, 0.18f, 6.2f),
            "assets/textures/bigtop/prop_wood.jpg", 0.9f);
@@ -238,9 +236,26 @@ void BigTopScene::Load(ResourceManager& res)
         .At(-8.35f, 0.0f, 4.1f).RotateY(25.0f).FitToHeight(1.15f).Solid(0.4f);
 
     // ---------------------------------------------------------------- interactive models (original 4 + scare prop)
-    {   // 1) The stage: its marquee bulbs flash on (Color)
+    {   // 1) The stage lights: they stutter like dying bulbs, everything goes black... then
+        //    they SLAM on blood red, and a giant clown face is on the backdrop that wasn't
+        //    there a second ago. The red light pulses like a heartbeat until you look away.
         SceneObject& stage = AddObject("Stage", res.GetModel("assets/models/bigtop/circus_stage/circus_stage.glb"));
         stage.At(0.0f, 0.48f, -8.0f).FitInside(glm::vec3(7.4f, 4.6f, 2.7f)).Solid(2.7f);
+
+        const float stutter = 1.4f;   // seconds of dying-bulb flicker
+        const float blackout = 0.5f;  // seconds of total darkness
+        const glm::vec4 warmOn(1.9f, 1.5f, 0.9f, 1.0f);
+        const glm::vec4 bloodRed(2.2f, 0.25f, 0.2f, 1.0f);
+        auto flicker = [&]() {
+            return std::unique_ptr<Animation>(new FlickerAnimation(warmOn, bloodRed, stutter, blackout));
+        };
+
+        // The face: hidden just BEHIND the backdrop panel, it bursts through at the red slam.
+        SceneObject& face = AddBox(res, "Stage scare face", glm::vec3(3.4f, 3.4f, 0.01f),
+                                   glm::vec3(0.0f, 2.25f, -9.80f), "assets/textures/backstage/scare_face.png", 0.0f);
+        face.tint = glm::vec4(1.0f, 0.4f, 0.35f, 1.0f);  // already stained red
+        face.Glow(0.7f, 0.7f, 0.7f);
+
         InteractableSettings s;
         s.prompt = "Press E to switch on the stage lights";
         s.triggerDistance = 6.0f;
@@ -249,34 +264,94 @@ void BigTopScene::Load(ResourceManager& res)
         s.camera.yawDeg = 0.0f;
         s.camera.pitchDeg = 8.0f;
         s.camera.fovDeg = 50.0f;
-        s.duration = 3.5f;
+        s.duration = stutter + blackout + 2.4f;  // ~4.3 s: long enough to stare at the face
         s.sound = "assets/sounds/marquee_buzz.wav";
-        stage.MakeInteractable(s, std::unique_ptr<Animation>(
-            new ColorAnimation(glm::vec4(1.0f), glm::vec4(1.9f, 1.5f, 0.9f, 1.0f), 2.0f, true)));
+        Interactable* lights = stage.MakeInteractable(s, flicker());
+
+        // Every lit piece of the stage flickers in sync with the stage model.
+        for (const char* piece : { "Stage backdrop", "Stage curtain L", "Stage curtain R",
+                                   "Stage skirt", "Marquee board" })
+            if (SceneObject* obj = FindObject(piece))
+                lights->AddLinked(*obj, flicker());
+        // At the slam: the face jumps 0.18 m forward, through the backdrop, in 0.04 s.
+        lights->AddLinked(face, std::unique_ptr<Animation>(new DelayedAnimation(stutter + blackout,
+            std::unique_ptr<Animation>(new PopAnimation(glm::vec3(0.0f, 0.0f, 0.18f), 1.0f, 0.04f)))));
     }
-    {   // 2) Clown statue: sudden head-turn scare + blood tint + laugh
-        // Identity preserved. Proximity-auto scare is PLANNED for WP2 (see handoff).
-        SceneObject& clown = AddObject("Clown statue", res.GetModel("assets/models/bigtop/clown_statue/clown_statue.glb"));
-        // Grab3D scarecrow GLB (horror-recolored embedded JPEG) — no UseTexture override.
+    {   // 2) Clown statue: it stares at you... then its head SNAPS to a broken-neck angle
+        //    and its eyes flare blood red, with a laugh.
+        // The model is one solid piece, so we cut it at the neck (SplitByHeight) and draw
+        // it as two objects from the same file: the body (head hidden) + the head (+ hat).
+        Model* statueModel = res.GetModel("assets/models/bigtop/clown_statue/clown_statue.glb");
+        const float neckY = 1.31f;  // model units: arms end at 1.30, the head starts above
+        statueModel->SplitByHeight(neckY, "head");
+
+        SceneObject& clown = AddObject("Clown statue", statueModel);
         clown.At(-6.55f, 0.42f, 6.15f).RotateY(135.0f).FitToHeight(2.1f).Solid(0.85f)
             .Glow(0.1f, 0.02f, 0.02f);
         clown.tint = glm::vec4(1.25f, 0.72f, 0.68f, 1.0f);
+        clown.hidePart = "head";
+
+        // The head: same placement as the body, only the head part, pivoting at the neck.
+        SceneObject& head = AddObject("Clown statue head", statueModel);
+        head.transform = clown.transform;
+        head.modelOffset = clown.modelOffset;
+        head.tint = clown.tint;
+        head.emissive = clown.emissive;
+        head.onlyPart = "head";
+        head.countsAsImportedModel = false;  // same file as the body
+        head.followHorrorOf = &clown;        // turns with the body in horror mode
+        head.pivot = clown.ModelToObjectSpace(glm::vec3(0.0f, neckY, 0.0f));
+
+        // Two glowing red eyes, hidden just inside the head (behind the painted eyes),
+        // moving with the head: same transform + pivot, eye position given as modelOffset.
+        auto makeEye = [&](const char* name, float x) -> SceneObject& {
+            // A small round glowing disc (red glow image with a see-through background).
+            SceneObject& eye = AddBox(res, name, glm::vec3(0.045f, 0.045f, 0.003f), clown.transform.position,
+                                      "assets/textures/bigtop/red_eye_glow.png", 0.0f);
+            eye.transform.rotationDeg = clown.transform.rotationDeg;
+            eye.modelOffset = clown.ModelToObjectSpace(glm::vec3(x, 1.465f, 0.085f));  // just under the painted eye
+            eye.pivot = head.pivot;
+            eye.Glow(2.5f, 2.5f, 2.5f);                      // glows in the dark
+            eye.followHorrorOf = &clown;
+            return eye;
+        };
+        SceneObject& eyeL = makeEye("Clown eye left", -0.045f);
+        SceneObject& eyeR = makeEye("Clown eye right", 0.045f);
+
         InteractableSettings s;
         s.prompt = "Press E to look closer at the clown";
         s.triggerDistance = 2.6f;
         s.triggerAngleDeg = 35.0f;
-        s.camera.distance = 2.5f;
-        s.camera.yawDeg = 140.0f;
-        s.camera.pitchDeg = 6.0f;
+        s.camera.distance = 1.7f;                            // close on the face
+        s.camera.yawDeg = 140.0f;                            // in front of it
+        s.camera.pitchDeg = 4.0f;
         s.camera.fovDeg = 40.0f;
+        s.camera.targetOffset = glm::vec3(0.0f, 0.55f, 0.0f);  // look at the head, not the belly
         s.duration = 3.2f;
         s.cameraMoveTime = 0.45f;
         s.sound = "assets/sounds/clown_scare_laugh.wav";
-        std::unique_ptr<CompositeAnimation> anim(new CompositeAnimation());
-        // Fast snap-turn then hold + flash red (scare read via existing Hinge/Color APIs).
-        anim->Add(std::unique_ptr<Animation>(new HingeAnimation(165.0f, 0.55f)))
-             .Add(std::unique_ptr<Animation>(new ColorAnimation(glm::vec4(1.0f), glm::vec4(1.85f, 0.2f, 0.2f, 1.0f), 1.2f, false)));
-        clown.MakeInteractable(s, std::move(anim));
+        Interactable* scare = clown.MakeInteractable(s, nullptr);  // the body stays still
+
+        // A calm beat (0.6 s), then everything at once: the head snaps in 0.12 s to a crooked
+        // tilt (mostly sideways, a little twist and nod) and the eyes pop out glowing.
+        const float snapDelay = 0.6f;
+        const glm::vec3 snapAxis(0.25f, 0.35f, 1.0f);
+        auto snap = [&]() {
+            return std::unique_ptr<Animation>(new DelayedAnimation(snapDelay,
+                std::unique_ptr<Animation>(new HingeAnimation(-42.0f, 0.12f, snapAxis))));
+        };
+        const float yaw = glm::radians(clown.transform.rotationDeg.y);
+        const glm::vec3 forward(std::sin(yaw), 0.0f, std::cos(yaw));
+        auto eyeAnim = [&]() {
+            std::unique_ptr<CompositeAnimation> c(new CompositeAnimation());
+            c->Add(snap())  // turn with the head
+              .Add(std::unique_ptr<Animation>(new DelayedAnimation(snapDelay,
+                  std::unique_ptr<Animation>(new PopAnimation(forward * 0.04f, 1.6f, 0.1f)))));
+            return c;
+        };
+        scare->AddLinked(head, snap());
+        scare->AddLinked(eyeL, eyeAnim());
+        scare->AddLinked(eyeR, eyeAnim());
     }
     {   // 3) Circus ball: rolls across the ring (Translate + Rotate)
         SceneObject& ball = AddObject("Circus ball", res.GetModel("assets/models/bigtop/circus_ball/circus_ball.glb"));
@@ -338,10 +413,10 @@ void BigTopScene::Load(ResourceManager& res)
 
     // ---------------------------------------------------------------- lights (hard cap: 4 point, 2 spot)
     DirectionalLight& moon = m_lights.Directional();
-    moon.direction = glm::vec3(-0.2f, -1.0f, -0.35f);
+    moon.direction = glm::vec3(-0.45f, -1.0f, -0.55f);  // slanted: clear lit side + shadow side
     moon.color = glm::vec3(0.28f, 0.32f, 0.55f);
-    moon.intensity = 0.07f;
-    moon.ambient = 0.1f;
+    moon.intensity = 0.45f;   // clearly visible (spec), still cold and dim
+    moon.ambient = 0.15f;
 
     // 1) Dim sickly canopy wash — deep shadows between props
     PointLight stringWash;

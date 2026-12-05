@@ -421,3 +421,14 @@ WP4 HORROR SCARE SOUNDS (synthesized PCM WAV, CC0)
   assets/sounds/jester_scare_giggle.wav
   assets/sounds/wardrobe_slam.wav
   Licence: CC0 1.0 — original WP4 procedural audio for Project 2.
+
+
+
+
+
+
+Player model (assets/models/player/player.obj + player.mtl + hvgirl_mat0..10.png)
+  "HVGirl" stylized character from the Babylon.js Assets repository, frozen in its
+  Idle pose and saved as a plain .obj (no animation code). Textures: made for this project.
+  https://github.com/BabylonJS/Assets (meshes/HVGirl.glb)
+  Licence: CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/) - credit Babylon.js

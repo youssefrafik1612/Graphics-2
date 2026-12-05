@@ -59,7 +59,7 @@ public:
     float     fovDeg = Config::kFovDeg;
     float     nearPlane = Config::kNearPlane;
     float     farPlane = Config::kFarPlane;
-    glm::vec3 thirdPersonOffset{0.45f, 0.35f, 2.2f};  // right, up, behind the eyes (metres)
+    glm::vec3 thirdPersonOffset{0.5f, 0.55f, 3.0f};   // right, up, behind the eyes (metres)
     float     planarMargin = 1.15f;                    // planar views show 15% more than the room
 
 private:

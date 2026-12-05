@@ -61,8 +61,9 @@ void Renderer::DrawWorld(const Scene& scene, const Player& player,
     const ViewMode drawMode = camera.IsFocusActive() ? ViewMode::FirstPerson : camera.GetViewMode();
     scene.Draw(m_world, drawMode);
 
-    // In first person the camera is inside the head: don't draw the body.
-    if (!camera.IsFirstPerson())
+    // In first person the camera is inside the head: don't draw the body. Also hide it
+    // while the camera shows an interaction close-up, or the player would block the view.
+    if (camera.GetViewMode() != ViewMode::FirstPerson && !camera.IsFocusActive())
         player.Draw(m_world);
 }
 

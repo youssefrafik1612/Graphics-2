@@ -73,6 +73,7 @@ void Interactable::Start(SceneObject& owner)
     m_running = true;
     m_elapsed = 0.0f;
     if (m_animation) m_animation->Start(owner.interactionAnim);
+    for (Linked& l : m_linked) l.animation->Start(l.object->interactionAnim);
 }
 
 void Interactable::Update(float dt, SceneObject& owner)
@@ -80,6 +81,7 @@ void Interactable::Update(float dt, SceneObject& owner)
     if (!m_running) return;
     m_elapsed += dt;
     if (m_animation) m_animation->Update(dt, owner.interactionAnim);
+    for (Linked& l : m_linked) l.animation->Update(dt, l.object->interactionAnim);
 }
 
 void Interactable::Reset(SceneObject& owner)
@@ -88,4 +90,22 @@ void Interactable::Reset(SceneObject& owner)
     m_elapsed = 0.0f;
     if (m_animation) m_animation->Reset(owner.interactionAnim);
     else owner.interactionAnim.Reset();
+    for (Linked& l : m_linked) l.animation->Reset(l.object->interactionAnim);  // spec: initial state
+}
+
+void Interactable::CollectTypes(std::vector<int>& out) const
+{
+    std::vector<AnimationType> types;
+    if (m_animation) m_animation->CollectTypes(types);
+    for (const Linked& l : m_linked) l.animation->CollectTypes(types);
+    for (AnimationType t : types) out.push_back(static_cast<int>(t));
+}
+
+void Interactable::AddLinked(SceneObject& object, std::unique_ptr<Animation> animation)
+{
+    if (!animation) return;
+    Linked l;
+    l.object = &object;
+    l.animation = std::move(animation);
+    m_linked.push_back(std::move(l));
 }

@@ -18,6 +18,7 @@
 #include <glm/glm.hpp>
 #include <memory>
 #include <string>
+#include <vector>
 
 class Animation;
 class SceneObject;
@@ -64,6 +65,13 @@ public:
     void Update(float dt, SceneObject& owner);   // advances it, writes owner.interactionAnim
     void Reset(SceneObject& owner);              // back to the initial state
 
+    // Another object that animates together with this one when E is pressed
+    // (e.g. a wardrobe's two doors + what jumps out). Started, updated and reset with it.
+    void AddLinked(SceneObject& object, std::unique_ptr<Animation> animation);
+
+    // Every animation type this interaction uses (own + linked objects), for the requirement check.
+    void CollectTypes(std::vector<int>& out) const;
+
     bool  IsRunning() const  { return m_running; }
     float Elapsed() const    { return m_elapsed; }
     bool  IsFinished() const { return m_elapsed >= m_settings.duration; }
@@ -75,6 +83,12 @@ public:
 private:
     InteractableSettings       m_settings;
     std::unique_ptr<Animation> m_animation;
+    struct Linked
+    {
+        SceneObject*               object = nullptr;
+        std::unique_ptr<Animation> animation;
+    };
+    std::vector<Linked>        m_linked;
     bool                       m_running = false;
     float                      m_elapsed = 0.0f;
 };
