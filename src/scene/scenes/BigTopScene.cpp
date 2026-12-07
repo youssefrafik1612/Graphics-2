@@ -230,10 +230,9 @@ void BigTopScene::Load(ResourceManager& res)
         .At(0.0f, 5.25f, -0.6f).FitInside(glm::vec3(17.5f, 1.6f, 13.5f)).Glow(1.55f, 0.85f, 0.45f);
 
     // Horror props (unique paths; keep aisle clear).
+    // Creepy puppet intentionally omitted: same geometry as Backstage jester_doll.
     AddObject("Cymbal monkey", res.GetModel("assets/models/bigtop/cymbal_monkey/cymbal_monkey.glb"))
         .At(6.35f, 0.0f, 2.15f).RotateY(-110.0f).FitToHeight(0.55f);
-    AddObject("Creepy puppet", res.GetModel("assets/models/bigtop/creepy_puppet/creepy_puppet.glb"))
-        .At(-8.35f, 0.0f, 4.1f).RotateY(25.0f).FitToHeight(1.15f).Solid(0.4f);
 
     // ---------------------------------------------------------------- interactive models (original 4 + scare prop)
     {   // 1) The stage lights: they stutter like dying bulbs, everything goes black... then
