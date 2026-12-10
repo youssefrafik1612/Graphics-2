@@ -71,7 +71,6 @@ void Scene::AddRoomShell(ResourceManager& res, const std::string& wallTexture,
     const glm::vec3 c = b.Center();
     const float h = b.height;
 
-    // Walls sit just OUTSIDE the walkable bounds.
     SceneObject& back  = AddBox(res, "Wall -Z", glm::vec3(size.x + 2 * t, h, t), glm::vec3(c.x, h * 0.5f, b.min.y - t * 0.5f), wallTexture);
     SceneObject& front = AddBox(res, "Wall +Z", glm::vec3(size.x + 2 * t, h, t), glm::vec3(c.x, h * 0.5f, b.max.y + t * 0.5f), wallTexture);
     SceneObject& left  = AddBox(res, "Wall -X", glm::vec3(t, h, size.z),         glm::vec3(b.min.x - t * 0.5f, h * 0.5f, c.z), wallTexture);
@@ -80,9 +79,9 @@ void Scene::AddRoomShell(ResourceManager& res, const std::string& wallTexture,
     (void)back;
     (void)left;
 
-    ceil.HideInView(ViewMode::Top);      // Top view looks down through the ceiling
-    front.HideInView(ViewMode::Front);   // Front view camera stands on the +Z side
-    right.HideInView(ViewMode::Side);    // Side view camera stands on the +X side
+    ceil.HideInView(ViewMode::Top);
+    front.HideInView(ViewMode::Front);
+    right.HideInView(ViewMode::Side);
 }
 
 SceneObject* Scene::FindObject(const std::string& name) const

@@ -3,7 +3,7 @@ in vec2 vUV;
 out vec4 FragColor;
 
 uniform vec4      color;
-uniform bool      useTexture;  // optional image on a button (assets/ui/...)
+uniform bool      useTexture;
 uniform sampler2D image;
 
 void main()

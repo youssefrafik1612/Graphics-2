@@ -18,28 +18,28 @@
 
 namespace
 {
-    // Writes the current back buffer to a 24-bit .bmp file (no image library needed).
+
     bool SaveFramebufferBMP(const std::string& path, int w, int h)
     {
         if (w <= 0 || h <= 0) return false;
         std::vector<unsigned char> pixels(static_cast<size_t>(w) * h * 3);
         glPixelStorei(GL_PACK_ALIGNMENT, 1);
         glReadBuffer(GL_BACK);
-        glReadPixels(0, 0, w, h, GL_BGR, GL_UNSIGNED_BYTE, pixels.data());  // bottom-up rows, like BMP
+        glReadPixels(0, 0, w, h, GL_BGR, GL_UNSIGNED_BYTE, pixels.data());
 
-        const uint32_t rowSize = (static_cast<uint32_t>(w) * 3 + 3) & ~3u;   // rows padded to 4 bytes
+        const uint32_t rowSize = (static_cast<uint32_t>(w) * 3 + 3) & ~3u;
         const uint32_t dataSize = rowSize * static_cast<uint32_t>(h);
         unsigned char header[54] = { 'B', 'M' };
         auto put32 = [&header](int offset, uint32_t v) {
             for (int i = 0; i < 4; ++i) header[offset + i] = static_cast<unsigned char>((v >> (8 * i)) & 0xFF);
         };
-        put32(2, 54 + dataSize);                  // file size
-        put32(10, 54);                            // pixel data offset
-        put32(14, 40);                            // info header size
+        put32(2, 54 + dataSize);
+        put32(10, 54);
+        put32(14, 40);
         put32(18, static_cast<uint32_t>(w));
         put32(22, static_cast<uint32_t>(h));
-        header[26] = 1;                           // planes
-        header[28] = 24;                          // bits per pixel
+        header[26] = 1;
+        header[28] = 24;
         put32(34, dataSize);
 
         std::ofstream file(path, std::ios::binary);
@@ -53,6 +53,34 @@ namespace
         }
         return static_cast<bool>(file);
     }
+}
+
+bool Application::AuditInit(const char* argv0)
+{
+    return Init(argv0);
+}
+
+void Application::AuditShutdown()
+{
+    Shutdown();
+}
+
+void Application::AuditFrame(float dt, bool render)
+{
+    if (dt > Config::kMaxDeltaTime) dt = Config::kMaxDeltaTime;
+    m_time += dt;
+    m_window.PollEvents();
+    m_input.Update(m_window.Handle());
+    HandleGlobalKeys();
+    Update(dt);
+    if (render && !m_window.IsMinimized()) Render();
+    m_window.SwapBuffers();
+    m_input.AuditAdvanceEdges();
+}
+
+bool Application::AuditSaveScreenshot(const std::string& path)
+{
+    return SaveFramebufferBMP(path, m_window.FramebufferWidth(), m_window.FramebufferHeight());
 }
 
 int Application::Run(int argc, char** argv)
@@ -70,7 +98,7 @@ int Application::Run(int argc, char** argv)
         Shutdown();
         return 1;
     }
-    if (m_startScene > 0) SwitchScene(m_startScene);  // --scene 2 starts Backstage directly
+    if (m_startScene > 0) SwitchScene(m_startScene);
     if (m_startView == "third") m_camera.SetViewMode(ViewMode::ThirdPerson);
     if (m_startView == "top")   m_camera.SetViewMode(ViewMode::Top);
     if (m_startView == "front") m_camera.SetViewMode(ViewMode::Front);
@@ -83,7 +111,7 @@ int Application::Run(int argc, char** argv)
         const double now = glfwGetTime();
         float dt = static_cast<float>(now - last);
         last = now;
-        if (dt > Config::kMaxDeltaTime) dt = Config::kMaxDeltaTime;  // after a hitch, don't teleport
+        if (dt > Config::kMaxDeltaTime) dt = Config::kMaxDeltaTime;
         m_time += dt;
 
         m_window.PollEvents();
@@ -117,21 +145,18 @@ bool Application::Init(const char* argv0)
     if (!m_window.Create(Config::kWindowWidth, Config::kWindowHeight, Config::kWindowTitle, Config::kVSync)) return false;
     if (!m_renderer.Init()) return false;
     if (!m_hud.Init()) std::cerr << "[App] HUD could not be initialised (continuing without it)\n";
-    m_audio.Init();  // optional: without a device the game runs silently
+    m_audio.Init();
 
-    // ---- scenes (both stay loaded, so switching is instant) ----
-    m_scenes.Add(std::unique_ptr<Scene>(new BigTopScene()));     // key 1
-    m_scenes.Add(std::unique_ptr<Scene>(new BackstageScene()));  // key 2
+    m_scenes.Add(std::unique_ptr<Scene>(new BigTopScene()));
+    m_scenes.Add(std::unique_ptr<Scene>(new BackstageScene()));
     m_scenes.LoadAll(m_resources);
     m_scenes.ValidateRequirements();
     m_savedPlayers.assign(static_cast<size_t>(m_scenes.Count()), SavedPlayer());
 
-    // ---- player ----
     m_player.SetModel(m_resources.GetModel(Config::kPlayerModelPath));
     const Scene& scene = m_scenes.Current();
     m_player.Spawn(scene.GetSpawnPosition(), scene.GetSpawnYaw());
 
-    // ---- module hooks ----
     m_interactions.onStarted = [this](SceneObject& obj) {
         const Interactable* it = obj.GetInteractable();
         if (it && !it->Settings().sound.empty()) m_audio.PlayFile(it->Settings().sound);
@@ -145,7 +170,7 @@ bool Application::Init(const char* argv0)
 
 void Application::Shutdown()
 {
-    // GPU resources first, while the context still exists.
+
     m_audio.Shutdown();
     m_hud.Release();
     m_renderer.Release();
@@ -159,19 +184,16 @@ void Application::HandleGlobalKeys()
 
     if (in.WasPressed(Keys::Quit)) m_window.RequestClose();
 
-    // Scenes: free choice, any time, any order.
     if (in.WasPressed(Keys::Scene1)) SwitchScene(0);
     if (in.WasPressed(Keys::Scene2)) SwitchScene(1);
 
-    // The 4 view buttons: keyboard ...
     if (in.WasPressed(Keys::ViewTop))         ApplyHUDAction(HUDAction::ViewTop);
     if (in.WasPressed(Keys::ViewFront))       ApplyHUDAction(HUDAction::ViewFront);
     if (in.WasPressed(Keys::ViewSide))        ApplyHUDAction(HUDAction::ViewSide);
     if (in.WasPressed(Keys::ViewPerspective)) ApplyHUDAction(HUDAction::ViewPerspective);
-    // ... or mouse clicks on the on-screen buttons.
+
     ApplyHUDAction(m_hud.HandleMouse(in));
 
-    // Horror: one key, any scene, any time.
     if (in.WasPressed(Keys::Horror))
     {
         m_horror.Toggle();
@@ -179,11 +201,9 @@ void Application::HandleGlobalKeys()
         m_hud.ShowMessage(m_horror.IsActive() ? "HORROR ON" : "Horror off");
     }
 
-    // Interaction: only does something inside an object's distance + angle.
     if (in.WasPressed(Keys::Interact))
         m_interactions.TryInteract(m_player, m_scenes.Current(), m_camera);
 
-    // Light keys (WP3 decides what they do).
     m_scenes.Current().Lights().HandleInput(in);
 
     if (in.WasPressed(Keys::ToggleHelp))   m_showHelp = !m_showHelp;
@@ -194,28 +214,23 @@ void Application::Update(float dt)
 {
     Scene& scene = m_scenes.Current();
 
-    // 1) Player (frozen while the camera shows an interaction).
     if (!m_interactions.IsBusy())
     {
         m_player.Update(m_input, dt, scene);
         m_interactions.UpdateHover(m_player, scene);
     }
 
-    // 2) Scene life + interactions.
     scene.Update(dt, m_time);
     m_interactions.Update(dt, m_camera);
 
-    // 3) Horror: objects, lights, camera.
     m_horror.Update(dt);
     m_horror.ApplyToObjects(scene, dt);
     scene.Lights().SetEffectParams(m_horror.GetLightEffects());
     scene.Lights().Update(dt, m_time, m_player);
     m_camera.SetShake(m_horror.GetCameraShakeOffset(), m_horror.GetCameraRollDeg());
 
-    // 4) Camera last: it follows the player / the focused object.
     m_camera.Update(m_player, scene.GetBounds(), dt, m_window.AspectRatio());
 
-    // 5) Sounds driven by what happened this frame.
     const bool hitting = m_player.HitBoundaryThisFrame();
     if (hitting && !m_wasHittingBoundary) m_audio.Play(Sfx::HitBoundary);
     m_wasHittingBoundary = hitting;
@@ -262,8 +277,6 @@ void Application::SwitchScene(int index)
 {
     if (index < 0 || index >= m_scenes.Count() || index == m_scenes.CurrentIndex()) return;
 
-    // Leave the current scene cleanly: stop any interaction, reset its objects,
-    // remember where the player stood.
     m_interactions.Cancel(m_camera);
     Scene& oldScene = m_scenes.Current();
     SavedPlayer& saved = m_savedPlayers[static_cast<size_t>(m_scenes.CurrentIndex())];

@@ -14,7 +14,7 @@
 
 namespace
 {
-    // Printable name of a key ("Z"), following the keyboard layout.
+
     std::string KeyName(int key)
     {
         const char* name = glfwGetKeyName(key, 0);
@@ -24,7 +24,6 @@ namespace
         return s;
     }
 
-    // ---- theme: old circus poster ----
     const glm::vec4 kRed      (0.45f, 0.05f, 0.05f, 0.85f);
     const glm::vec4 kRedHover (0.62f, 0.10f, 0.08f, 0.92f);
     const glm::vec4 kGold     (0.85f, 0.65f, 0.25f, 1.00f);
@@ -33,10 +32,10 @@ namespace
     const glm::vec4 kPanel    (0.05f, 0.02f, 0.02f, 0.70f);
     const glm::vec4 kBlood    (0.90f, 0.08f, 0.06f, 1.00f);
 
-    constexpr float kGlyphHeight = 7.0f;   // stb_easy_font capital height at scale 1
+    constexpr float kGlyphHeight = 7.0f;
 
-    float g_hudClock = 0.0f;               // advanced in HUD::Update (flicker / pulses)
-    float g_uiScale = 1.0f;                // set in HUD::Layout (1 at 720 p)
+    float g_hudClock = 0.0f;
+    float g_uiScale = 1.0f;
 
     bool IsActiveButton(HUDAction action, ViewMode mode)
     {
@@ -64,7 +63,6 @@ bool HUD::Init()
 {
     if (!m_shader.Load("shaders/ui.vert", "shaders/ui.frag")) return false;
 
-    // Unit quad (0,0)-(1,1): scaled + offset per rectangle in the shader.
     const float quad[12] = { 0, 0,  1, 0,  1, 1,   0, 0,  1, 1,  0, 1 };
     glGenVertexArrays(1, &m_quadVAO);
     glGenBuffers(1, &m_quadVBO);
@@ -96,8 +94,7 @@ void HUD::Release()
 
 void HUD::Layout(int fbWidth, int fbHeight)
 {
-    // One row of 4 buttons, centred at the bottom. Everything scales with the
-    // window height so the HUD stays readable on big screens (1.0 at 720 p).
+
     g_uiScale = std::max(0.75f, static_cast<float>(fbHeight) / 720.0f);
     const float ui = g_uiScale;
 
@@ -121,7 +118,7 @@ void HUD::Layout(int fbWidth, int fbHeight)
 
 HUDAction HUD::HandleMouse(const Input& input)
 {
-    // Spec: the buttons can be pressed with the keyboard (Application) AND the mouse (here).
+
     const glm::vec2 mouse = input.MousePosition();
     const bool clicked = input.WasMouseClicked(GLFW_MOUSE_BUTTON_LEFT);
 
@@ -140,18 +137,16 @@ void HUD::Draw(const HUDState& state, int fbWidth, int fbHeight)
     const float W = static_cast<float>(fbWidth);
     const float H = static_cast<float>(fbHeight);
 
-    // Horror: the HUD turns blood red and flickers like a dying bulb.
     float flicker = 1.0f;
     if (state.horrorOn)
     {
-        const float n = MathUtils::Noise1D(g_hudClock * 9.0f);       // -1..1
-        flicker = n < -0.75f ? 0.25f : 0.80f + 0.20f * n;           // rare deep drops
+        const float n = MathUtils::Noise1D(g_hudClock * 9.0f);
+        flicker = n < -0.75f ? 0.25f : 0.80f + 0.20f * n;
     }
     auto fade = [flicker](glm::vec4 c) { c.a *= flicker; return c; };
     const glm::vec4 border = state.horrorOn ? kBlood : kGold;
     const glm::vec4 text = state.horrorOn ? glm::vec4(1.0f, 0.75f, 0.70f, 1.0f) : kCream;
 
-    // A rectangle with a 2 px frame around it.
     auto frame = [&](float x, float y, float w, float h, const glm::vec4& fill, const glm::vec4& edge)
     {
         const float t = std::max(1.0f, 2.0f * ui);
@@ -161,7 +156,7 @@ void HUD::Draw(const HUDState& state, int fbWidth, int fbHeight)
         DrawRect(x, y, t, h, edge);
         DrawRect(x + w - t, y, t, h, edge);
     };
-    // Text centred horizontally on cx, top at y.
+
     auto centred = [&](const std::string& s, float cx, float y, float scale, const glm::vec4& c)
     {
         DrawString(s, cx - TextWidth(s, scale) * 0.5f, y, scale, c);
@@ -169,7 +164,6 @@ void HUD::Draw(const HUDState& state, int fbWidth, int fbHeight)
 
     BeginUI(fbWidth, fbHeight);
 
-    // ---------------------------------------------------------------- the 4 view buttons
     const bool firstPerson = state.viewMode == ViewMode::FirstPerson;
     for (UIButton& b : m_buttons)
     {
@@ -182,14 +176,12 @@ void HUD::Draw(const HUDState& state, int fbWidth, int fbHeight)
         const glm::vec4 labelColor = b.active ? kDarkText : text;
         const float cx = b.position.x + b.size.x * 0.5f;
 
-        // Label (shrinks if it would not fit, e.g. PERSPECTIVE on a small window).
         float labelScale = 2.0f * ui;
         const float maxWidth = b.size.x - 12.0f * ui;
         const float labelWidth = TextWidth(b.label, labelScale);
         if (labelWidth > maxWidth) labelScale *= maxWidth / labelWidth;
         centred(b.label, cx, b.position.y + 10.0f * ui, labelScale, fade(labelColor));
 
-        // Key hint; the Perspective button also says which camera is on.
         std::string hint = "[" + b.keyHint + "]";
         if (b.action == HUDAction::ViewPerspective && b.active)
             hint += firstPerson ? "  1st person" : "  3rd person";
@@ -197,7 +189,6 @@ void HUD::Draw(const HUDState& state, int fbWidth, int fbHeight)
                 1.5f * ui, fade(labelColor));
     }
 
-    // ---------------------------------------------------------------- top-left status panel
     {
         const float pad = 12.0f * ui;
         const float x = 16.0f * ui;
@@ -215,14 +206,13 @@ void HUD::Draw(const HUDState& state, int fbWidth, int fbHeight)
         DrawString(view, x + pad, y + pad + 30.0f * ui, lineScale, fade(text));
         if (state.horrorOn)
         {
-            // Slow pulse so it reads as alive.
+
             const float pulse = 0.55f + 0.45f * std::sin(g_hudClock * 5.0f);
             DrawString("HORROR  [H]", x + pad, y + pad + 52.0f * ui, lineScale,
                        glm::vec4(kBlood.r, kBlood.g, kBlood.b, pulse * flicker));
         }
     }
 
-    // ---------------------------------------------------------------- top-right: FPS + help hint
     {
         char fps[32];
         std::snprintf(fps, sizeof(fps), "%.0f FPS", state.fps);
@@ -236,7 +226,6 @@ void HUD::Draw(const HUDState& state, int fbWidth, int fbHeight)
         }
     }
 
-    // ---------------------------------------------------------------- "Press E" prompt (above the buttons)
     if (!state.prompt.empty() && !m_buttons.empty())
     {
         const float s = 2.5f * ui;
@@ -246,29 +235,26 @@ void HUD::Draw(const HUDState& state, int fbWidth, int fbHeight)
         const float x = (W - w) * 0.5f;
         const float y = m_buttons.front().position.y - h - 16.0f * ui;
 
-        const float pulse = 0.75f + 0.25f * std::sin(g_hudClock * 4.0f);  // same rhythm as the object glow
+        const float pulse = 0.75f + 0.25f * std::sin(g_hudClock * 4.0f);
         frame(x, y, w, h, fade(kPanel), fade(glm::vec4(border.r, border.g, border.b, pulse)));
         DrawString(state.prompt, x + pad, y + pad, s, fade(text));
     }
 
-    // ---------------------------------------------------------------- toast ("Backstage", "HORROR ON", "Top view")
     if (HasMessage())
     {
-        const float alpha = MathUtils::Clamp01(m_messageTimer / 0.4f);  // fades out in the last 0.4 s
+        const float alpha = MathUtils::Clamp01(m_messageTimer / 0.4f);
         const float s = 4.0f * ui;
         const float y = H * 0.22f;
         const float w = TextWidth(m_message, s);
-        // Dark band behind it so it reads on any background.
+
         DrawRect((W - w) * 0.5f - 20.0f * ui, y - 12.0f * ui, w + 40.0f * ui, kGlyphHeight * s + 24.0f * ui,
                  glm::vec4(kPanel.r, kPanel.g, kPanel.b, kPanel.a * alpha));
         centred(m_message, W * 0.5f, y, s, glm::vec4(border.r, border.g, border.b, alpha));
     }
 
-    // ---------------------------------------------------------------- controls (F1)
     if (state.showHelp)
     {
-        // Two columns drawn at fixed x positions (the font is proportional,
-        // so padding with spaces would not line up).
+
         struct HelpLine { const char* key; const char* action; };
         static const HelpLine kLines[] = {
             { "W A S D", "move" },
@@ -340,7 +326,7 @@ void HUD::BeginUI(int fbWidth, int fbHeight)
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     m_shader.use();
-    // Pixel coordinates, origin top-left, y down.
+
     m_shader.setMat4("projection", glm::ortho(0.0f, static_cast<float>(fbWidth),
                                               static_cast<float>(fbHeight), 0.0f, -1.0f, 1.0f));
 }

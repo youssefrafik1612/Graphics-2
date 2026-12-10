@@ -47,7 +47,7 @@ bool SceneManager::ValidateRequirements() const
     };
 
     std::cout << "\n========== Project 2 requirement check ==========\n";
-    std::map<std::string, std::vector<std::string>> fileUsers;  // model file -> "scene/object"
+    std::map<std::string, std::vector<std::string>> fileUsers;
 
     for (const auto& scene : m_scenes)
     {
@@ -77,7 +77,7 @@ bool SceneManager::ValidateRequirements() const
         std::set<int> animTypes;
         for (SceneObject* o : inter)
         {
-            std::vector<int> types;  // own animation + linked objects (doors, heads...)
+            std::vector<int> types;
             o->GetInteractable()->CollectTypes(types);
             animTypes.insert(types.begin(), types.end());
         }

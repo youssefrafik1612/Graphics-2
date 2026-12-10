@@ -28,20 +28,19 @@ bool Model::Load(const std::string& projectRelativePath, bool keepParts)
     directory = (slash == std::string::npos) ? std::string(".") : full.substr(0, slash);
 
     Assimp::Importer importer;
-    // Drop point/line primitives: we only draw triangles.
+
     importer.SetPropertyInteger(AI_CONFIG_PP_SBP_REMOVE, aiPrimitiveType_POINT | aiPrimitiveType_LINE);
-    // Normally parts that share a material are merged into one mesh. keepParts stops
-    // that, so separate parts (doors, lids...) keep their own mesh and name.
+
     if (keepParts)
         importer.SetPropertyBool(AI_CONFIG_PP_PTV_KEEP_HIERARCHY, true);
 
     const unsigned int flags =
-        aiProcess_Triangulate |            // quads / n-gons -> triangles
-        aiProcess_FlipUVs |                // image (0,0) is top-left, OpenGL's is bottom-left
-        aiProcess_GenSmoothNormals |       // make normals if the file has none (lighting!)
-        aiProcess_JoinIdenticalVertices |  // smaller vertex buffers
-        aiProcess_PreTransformVertices |   // bake node transforms: parts of the model line up
-        aiProcess_SortByPType;             // needed for AI_CONFIG_PP_SBP_REMOVE
+        aiProcess_Triangulate |
+        aiProcess_FlipUVs |
+        aiProcess_GenSmoothNormals |
+        aiProcess_JoinIdenticalVertices |
+        aiProcess_PreTransformVertices |
+        aiProcess_SortByPType;
 
     const aiScene* scene = importer.ReadFile(full, flags);
     if (!scene || (scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE) || !scene->mRootNode)
@@ -94,12 +93,12 @@ void Model::Draw(const Shader& shader, unsigned int overrideDiffuse,
 void Model::SplitByHeight(float y, const std::string& upperName)
 {
     for (const Mesh& m : meshes)
-        if (m.name == upperName) return;  // already split
+        if (m.name == upperName) return;
 
     std::vector<Mesh> result;
     for (Mesh& src : meshes)
     {
-        // Each side gets its own vertex list; old index -> new index per side.
+
         std::vector<Vertex> verts[2];
         std::vector<unsigned int> inds[2];
         std::vector<int> remap[2] = { std::vector<int>(src.vertices.size(), -1),
@@ -127,7 +126,7 @@ void Model::SplitByHeight(float y, const std::string& upperName)
             part.name = names[side];
             result.push_back(std::move(part));
         }
-        src.Release();  // old GPU buffers (the textures are shared and kept)
+        src.Release();
     }
     meshes = std::move(result);
 }
@@ -206,7 +205,7 @@ Mesh Model::ProcessMesh(aiMesh* mesh, const aiScene* scene)
     for (unsigned int i = 0; i < mesh->mNumFaces; ++i)
     {
         const aiFace& face = mesh->mFaces[i];
-        if (face.mNumIndices != 3) continue;  // safety: triangles only
+        if (face.mNumIndices != 3) continue;
         indices.push_back(face.mIndices[0]);
         indices.push_back(face.mIndices[1]);
         indices.push_back(face.mIndices[2]);
@@ -217,7 +216,7 @@ Mesh Model::ProcessMesh(aiMesh* mesh, const aiScene* scene)
         aiMaterial* material = scene->mMaterials[mesh->mMaterialIndex];
 
         std::vector<MeshTexture> diffuse = LoadMaterialTextures(material, aiTextureType_DIFFUSE, "texture_diffuse", scene);
-        if (diffuse.empty())  // glTF / PBR models store the colour map as BASE_COLOR
+        if (diffuse.empty())
             diffuse = LoadMaterialTextures(material, aiTextureType_BASE_COLOR, "texture_diffuse", scene);
         textures.insert(textures.end(), diffuse.begin(), diffuse.end());
 
@@ -274,10 +273,10 @@ std::vector<MeshTexture> Model::LoadMaterialTextures(aiMaterial* material, int t
 
 unsigned int Model::LoadTexture(const std::string& texturePath, const aiScene* scene) const
 {
-    // 1) Embedded in the file (.glb / some .fbx): "*0", "*1" or a matching name.
+
     if (const aiTexture* emb = scene->GetEmbeddedTexture(texturePath.c_str()))
     {
-        if (emb->mHeight == 0)  // compressed PNG/JPG bytes, mWidth = byte count
+        if (emb->mHeight == 0)
             return Texture::LoadFromMemory(reinterpret_cast<const unsigned char*>(emb->pcData),
                                            static_cast<int>(emb->mWidth));
 
@@ -293,11 +292,9 @@ unsigned int Model::LoadTexture(const std::string& texturePath, const aiScene* s
         return Texture::CreateFromPixels(rgba.data(), static_cast<int>(emb->mWidth), static_cast<int>(emb->mHeight));
     }
 
-    // 2) A file on disk. Artists often export absolute paths from their own PC,
-    //    so also try just the file name next to the model / in a textures folder.
     std::string p = texturePath;
     std::replace(p.begin(), p.end(), '\\', '/');
-    const std::string fileName = p.substr(p.find_last_of('/') + 1);  // npos + 1 == 0
+    const std::string fileName = p.substr(p.find_last_of('/') + 1);
 
     const std::string candidates[] = {
         directory + "/" + p,

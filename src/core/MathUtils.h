@@ -1,11 +1,5 @@
 #pragma once
-// =====================================================================
-//  MathUtils.h  -  small helpers shared by every module.
-//  Owner: WP1 (Player, Camera & Core). Header-only: add helpers freely.
-//
-//  Angle convention (same as the LearnOpenGL camera from the labs):
-//    yaw = -90 looks down -Z, yaw = 0 looks down +X, pitch > 0 looks up.
-// =====================================================================
+
 #include <glm/glm.hpp>
 #include <cmath>
 
@@ -15,21 +9,18 @@ namespace MathUtils
 
     inline float Lerp(float a, float b, float t) { return a + (b - a) * t; }
 
-    // Ease-in-out curve for t in [0,1]: smooth camera flights and fades.
     inline float SmoothStep(float t)
     {
         t = Clamp01(t);
         return t * t * (3.0f - 2.0f * t);
     }
 
-    // Moves `current` toward `target` by at most `maxDelta` (frame-rate independent fades).
     inline float MoveTowards(float current, float target, float maxDelta)
     {
         if (std::fabs(target - current) <= maxDelta) return target;
         return current + (target > current ? maxDelta : -maxDelta);
     }
 
-    // Unit look direction from yaw/pitch in degrees (LearnOpenGL convention, see top).
     inline glm::vec3 DirectionFromYawPitch(float yawDeg, float pitchDeg)
     {
         const float y = glm::radians(yawDeg);
@@ -39,7 +30,6 @@ namespace MathUtils
                                         std::sin(y) * std::cos(p)));
     }
 
-    // Angle in degrees between two directions (any length). Returns 180 for zero vectors.
     inline float AngleBetweenDeg(const glm::vec3& a, const glm::vec3& b)
     {
         const float la = glm::length(a);
@@ -49,7 +39,6 @@ namespace MathUtils
         return glm::degrees(std::acos(c));
     }
 
-    // Distance on the floor plane only (ignores height).
     inline float DistanceXZ(const glm::vec3& a, const glm::vec3& b)
     {
         const float dx = a.x - b.x;
@@ -57,14 +46,12 @@ namespace MathUtils
         return std::sqrt(dx * dx + dz * dz);
     }
 
-    // Pseudo-random value in [0,1) for any float (deterministic).
     inline float Hash(float n)
     {
         const float s = std::sin(n) * 43758.5453f;
         return s - std::floor(s);
     }
 
-    // Smooth 1D value noise in [-1,1]. Feed it time * speed: camera shake, flicker, sway.
     inline float Noise1D(float x)
     {
         const float i = std::floor(x);

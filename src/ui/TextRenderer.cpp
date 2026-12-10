@@ -39,7 +39,6 @@ void TextRenderer::Draw(const Shader& uiShader, const std::string& text, float x
 {
     if (text.empty() || !m_vao) return;
 
-    // stb_easy_font needs a writable string and writes 4 vertices (16 bytes each) per quad.
     std::string writable = text;
     m_quadBuffer.resize(text.size() * 400 + 64);
     const int quads = stb_easy_font_print(0.0f, 0.0f, &writable[0], nullptr,
@@ -52,11 +51,11 @@ void TextRenderer::Draw(const Shader& uiShader, const std::string& text, float x
         float corner[4][2];
         for (int k = 0; k < 4; ++k)
         {
-            const char* v = m_quadBuffer.data() + q * 64 + k * 16;  // x, y, z, colour
+            const char* v = m_quadBuffer.data() + q * 64 + k * 16;
             std::memcpy(&corner[k][0], v, sizeof(float));
             std::memcpy(&corner[k][1], v + 4, sizeof(float));
         }
-        const int order[6] = { 0, 1, 2, 0, 2, 3 };  // quad -> two triangles
+        const int order[6] = { 0, 1, 2, 0, 2, 3 };
         for (int i : order)
         {
             m_vertices.push_back(corner[i][0]);

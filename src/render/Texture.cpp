@@ -38,7 +38,7 @@ namespace Texture
 
     unsigned int LoadFromFile(const std::string& fullPath)
     {
-        // Assimp flips the UVs (aiProcess_FlipUVs), so images are NOT flipped here.
+
         stbi_set_flip_vertically_on_load(0);
         int w = 0, h = 0, channels = 0;
         unsigned char* data = stbi_load(fullPath.c_str(), &w, &h, &channels, 4);

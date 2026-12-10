@@ -18,7 +18,6 @@ namespace
         return t;
     }
 
-    // Adds one quad (4 vertices, 2 triangles) with the given corners in counter-clockwise order.
     void AddQuad(std::vector<Vertex>& v, std::vector<unsigned int>& idx,
                  const glm::vec3& a, const glm::vec3& b, const glm::vec3& c, const glm::vec3& d,
                  const glm::vec3& normal, const glm::vec2& uvMax)
@@ -60,17 +59,17 @@ namespace Primitives
 
         std::vector<Vertex> v;
         std::vector<unsigned int> idx;
-        // +Z (front)
+
         AddQuad(v, idx, {-h.x, -h.y,  h.z}, { h.x, -h.y,  h.z}, { h.x,  h.y,  h.z}, {-h.x,  h.y,  h.z}, {0, 0, 1},  uv(size.x, size.y));
-        // -Z (back)
+
         AddQuad(v, idx, { h.x, -h.y, -h.z}, {-h.x, -h.y, -h.z}, {-h.x,  h.y, -h.z}, { h.x,  h.y, -h.z}, {0, 0, -1}, uv(size.x, size.y));
-        // +X (right)
+
         AddQuad(v, idx, { h.x, -h.y,  h.z}, { h.x, -h.y, -h.z}, { h.x,  h.y, -h.z}, { h.x,  h.y,  h.z}, {1, 0, 0},  uv(size.z, size.y));
-        // -X (left)
+
         AddQuad(v, idx, {-h.x, -h.y, -h.z}, {-h.x, -h.y,  h.z}, {-h.x,  h.y,  h.z}, {-h.x,  h.y, -h.z}, {-1, 0, 0}, uv(size.z, size.y));
-        // +Y (top)
+
         AddQuad(v, idx, {-h.x,  h.y,  h.z}, { h.x,  h.y,  h.z}, { h.x,  h.y, -h.z}, {-h.x,  h.y, -h.z}, {0, 1, 0},  uv(size.x, size.z));
-        // -Y (bottom)
+
         AddQuad(v, idx, {-h.x, -h.y, -h.z}, { h.x, -h.y, -h.z}, { h.x, -h.y,  h.z}, {-h.x, -h.y,  h.z}, {0, -1, 0}, uv(size.x, size.z));
 
         return Mesh(std::move(v), std::move(idx), DiffuseOnly(diffuseTexture));

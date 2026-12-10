@@ -46,14 +46,7 @@ void LightManager::CaptureBaseState()
 
 void LightManager::HandleInput(const Input& input)
 {
-    // TODO(WP3): react to the light keys (see Keys:: in core/Config.h):
-    //   Keys::LightBrighter / LightDimmer -> change userBrightness (clamp e.g. 0.1 .. 3)
-    //   Keys::LightColor                  -> colorPreset = (colorPreset + 1) % N
-    //                                        (carnival palette: warm bulb, red, green, purple)
-    //   Keys::LightAuto                   -> autoAnimate = !autoAnimate
-    //   Keys::Flashlight                  -> flashlightOn = !flashlightOn
-    //   Keys::SunToggle                   -> sunOn = !sunOn
-    // Use input.WasPressed(key) for toggles and input.IsDown(key) for holding.
+
     if (input.WasPressed(Keys::LightBrighter))
         userBrightness = std::min(userBrightness + 0.1f, 3.0f);
     if (input.WasPressed(Keys::LightDimmer))
@@ -70,7 +63,7 @@ void LightManager::HandleInput(const Input& input)
 
 void LightManager::Update(float dt, float timeSeconds, const Player& player)
 {
-    // Start every frame from the "normal" lights so effects never accumulate.
+
     if (m_hasBase)
     {
         m_dir = m_baseDir;
@@ -92,10 +85,10 @@ void LightManager::Update(float dt, float timeSeconds, const Player& player)
     if (colorPreset != 0)
     {
         const glm::vec3 palette[] = {
-            {1.0f, 0.75f, 0.45f},  // warm bulb
-            {1.0f, 0.20f, 0.15f},  // red
-            {0.30f, 1.0f, 0.40f},  // green
-            {0.65f, 0.30f, 1.0f}   // purple
+            {1.0f, 0.75f, 0.45f},
+            {1.0f, 0.20f, 0.15f},
+            {0.30f, 1.0f, 0.40f},
+            {0.65f, 0.30f, 1.0f}
         };
         for (PointLight& light : m_points)
             light.color = palette[colorPreset - 1];
@@ -119,7 +112,6 @@ void LightManager::Update(float dt, float timeSeconds, const Player& player)
         }
     }
 
-    //Dimming
     m_dir.intensity *= m_effects.dim;
     for (PointLight& light : m_points)
         light.intensity *= m_effects.dim;
@@ -127,7 +119,6 @@ void LightManager::Update(float dt, float timeSeconds, const Player& player)
     for (SpotLight& light : m_spots)
         light.intensity *= m_effects.dim;
 
-    //Horror tint
     m_dir.color *= m_effects.tint;
     for (PointLight& light : m_points)
         light.color *= m_effects.tint;
@@ -135,7 +126,6 @@ void LightManager::Update(float dt, float timeSeconds, const Player& player)
     for (SpotLight& light : m_spots)
         light.color *= m_effects.tint;
 
-    //Horror flickering
     float noise = MathUtils::Noise1D(timeSeconds * 15.0f);
     float flickerAmount = 1.0f - m_effects.flicker * (0.5f + 0.5f * noise);
     m_dir.intensity *= flickerAmount;
@@ -145,7 +135,6 @@ void LightManager::Update(float dt, float timeSeconds, const Player& player)
     for (SpotLight& light : m_spots)
         light.intensity *= flickerAmount;
 
-    //Swaying
     for (SpotLight& light : m_spots)
     {
         if (!light.attachToPlayer)
@@ -154,14 +143,7 @@ void LightManager::Update(float dt, float timeSeconds, const Player& player)
             light.direction = glm::normalize(light.direction);
         }
     }
-    // TODO(WP3): build the current lights on top of the base, in this order:
-    //  2) automatic animation when autoAnimate is true ("light sources change their
-    //     colour intensities automatically"). Circus ideas:
-    //       Big Top:   string lights pulse slowly; marquee light "chases" (intensity wave)
-    //       Backstage: the fluorescent tube (2nd point light) flickers with
-    //                  MathUtils::Noise1D(timeSeconds * 12); the vanity bulbs buzz
-    //     Tip: make the bulb models flicker too: scene object ->emissive follows the light.
-    //     position = player.GetEyePosition() and direction = player.GetLookDirection().
+
     for (SpotLight& light : m_spots)
     {
         if (light.attachToPlayer)
@@ -231,7 +213,7 @@ void LightManager::DrawGizmos(const Shader& gizmoShader, const Mesh& cube) const
     }
     for (const SpotLight& p : m_spots)
     {
-        if (!p.showGizmo || p.attachToPlayer) continue;  // never draw a cube inside the player's eyes
+        if (!p.showGizmo || p.attachToPlayer) continue;
         glm::mat4 m = glm::translate(glm::mat4(1.0f), p.position);
         m = glm::scale(m, glm::vec3(0.1f));
         gizmoShader.setMat4("model", m);
@@ -242,5 +224,5 @@ void LightManager::DrawGizmos(const Shader& gizmoShader, const Mesh& cube) const
 
 bool LightManager::HasAllThreeTypes() const
 {
-    return !m_points.empty() && !m_spots.empty();  // the directional light always exists
+    return !m_points.empty() && !m_spots.empty();
 }

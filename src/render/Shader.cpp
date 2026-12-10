@@ -83,7 +83,7 @@ int Shader::Location(const std::string& name) const
 {
     auto it = m_locations.find(name);
     if (it != m_locations.end()) return it->second;
-    const int loc = glGetUniformLocation(ID, name.c_str());  // -1 if unused: glUniform* ignores -1
+    const int loc = glGetUniformLocation(ID, name.c_str());
     m_locations.emplace(name, loc);
     return loc;
 }

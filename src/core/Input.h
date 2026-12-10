@@ -1,9 +1,5 @@
 #pragma once
-// =====================================================================
-//  Input.h  -  keyboard + mouse state, polled once per frame.
-//  Use WasPressed() for toggles (fires once), IsDown() for holding.
-//  Owner: WP1 (Player, Camera & Core)
-// =====================================================================
+
 #include "core/GL.h"
 #include <glm/glm.hpp>
 #include <array>
@@ -11,23 +7,29 @@
 class Input
 {
 public:
-    // Call once per frame, right after glfwPollEvents().
+
     void Update(GLFWwindow* window);
 
-    bool IsDown(int key) const;       // held this frame
-    bool WasPressed(int key) const;   // went down this frame (toggles, one-shot actions)
-    bool WasReleased(int key) const;  // went up this frame
+    bool IsDown(int key) const;
+    bool WasPressed(int key) const;
+    bool WasReleased(int key) const;
 
-    bool IsMouseDown(int button) const;      // GLFW_MOUSE_BUTTON_LEFT, ...
-    bool WasMouseClicked(int button) const;  // went down this frame
+    bool IsMouseDown(int button) const;
+    bool WasMouseClicked(int button) const;
 
-    // Cursor position in FRAMEBUFFER pixels, origin top-left (same space as the HUD).
     glm::vec2 MousePosition() const { return m_mousePos; }
 
-    // +1 if positiveKey is held, -1 if negativeKey is held, 0 if both/neither.
     float Axis(int positiveKey, int negativeKey) const;
 
+    void AuditBegin();
+    void AuditEnd();
+    void AuditClearKeys();
+    void AuditSetKey(int key, bool down);
+    void AuditSetMouse(float x, float y, bool leftDown);
+    void AuditAdvanceEdges();
+
 private:
+    bool m_auditDrive = false;
     static bool ValidKey(int key) { return key >= 0 && key <= GLFW_KEY_LAST; }
     static bool ValidButton(int b) { return b >= 0 && b <= GLFW_MOUSE_BUTTON_LAST; }
 

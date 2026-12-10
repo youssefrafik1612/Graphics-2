@@ -21,8 +21,7 @@ Model* ResourceManager::GetModel(const std::string& path, bool keepParts)
 
     if (!ok)
     {
-        // Each missing path gets its own placeholder Model so the duplicate check
-        // (one file per object) still works and the path is remembered.
+
         model->Release();
         std::vector<Mesh> meshes;
         meshes.push_back(Primitives::CreateBox(glm::vec3(1.0f), Texture::Checker(), 0.0f));
@@ -39,7 +38,7 @@ unsigned int ResourceManager::GetTexture(const std::string& path)
     auto it = m_textures.find(path);
     if (it != m_textures.end()) return it->second;
 
-    if (m_missingTextures.count(path)) return Texture::Checker();  // already reported
+    if (m_missingTextures.count(path)) return Texture::Checker();
 
     unsigned int id = 0;
     if (Paths::Exists(path))

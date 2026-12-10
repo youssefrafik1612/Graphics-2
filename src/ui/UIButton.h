@@ -1,10 +1,5 @@
 #pragma once
-// =====================================================================
-//  UIButton.h  -  one on-screen button (Top / Front / Side / Perspective).
-//  Spec: four separate buttons, pressable with keyboard keys
-//  (keyboard + mouse is acceptable).
-//  Owner: WP2 (Interactions & HUD)
-// =====================================================================
+
 #include <glm/glm.hpp>
 #include <string>
 
@@ -19,13 +14,13 @@ enum class HUDAction
 
 struct UIButton
 {
-    std::string label;             // "TOP"
-    std::string keyHint;           // "Z"
+    std::string label;
+    std::string keyHint;
     HUDAction   action = HUDAction::None;
-    glm::vec2   position{0.0f};    // top-left corner, framebuffer pixels
+    glm::vec2   position{0.0f};
     glm::vec2   size{130.0f, 44.0f};
-    bool        active = false;    // this view is currently on
-    bool        hovered = false;   // mouse is over it
+    bool        active = false;
+    bool        hovered = false;
 
     bool Contains(const glm::vec2& p) const
     {

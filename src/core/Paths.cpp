@@ -17,7 +17,6 @@ namespace
         return fs::exists(dir / "shaders" / "scene.vert", ec);
     }
 
-    // Walks up from `start` (max 6 levels) looking for the project root.
     bool SearchUpwards(fs::path start, fs::path& found)
     {
         std::error_code ec;

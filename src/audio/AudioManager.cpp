@@ -6,8 +6,6 @@
 #include <set>
 #include <vector>
 
-// miniaudio is a single header in src/vendor. If someone deletes it, the
-// project still compiles and simply has no sound.
 #if defined(__has_include)
 #  if __has_include(<miniaudio.h>)
 #    define P2_HAVE_MINIAUDIO 1
@@ -101,7 +99,6 @@ void AudioManager::PlayFile(const std::string& path, float volume)
     if (!m_impl->ready || path.empty()) return;
     if (!Paths::Exists(path)) { m_impl->WarnOnce(path, "sound file missing (skipped)"); return; }
 
-    // Free one-shots that have finished playing.
     auto& list = m_impl->oneShots;
     for (auto it = list.begin(); it != list.end();)
     {

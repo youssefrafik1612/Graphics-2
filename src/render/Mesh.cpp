@@ -32,7 +32,6 @@ void Mesh::Draw(const Shader& shader, unsigned int overrideDiffuse) const
     }
     if (overrideDiffuse) diffuse = overrideDiffuse;
 
-    // With a real texture the colour comes from it; without one, show the material colour.
     shader.setVec3("material.baseColor", diffuse ? glm::vec3(1.0f) : baseColor);
 
     glActiveTexture(GL_TEXTURE0);

@@ -1,14 +1,5 @@
 #pragma once
-// =====================================================================
-//  Animation.h  -  ways an object can visibly respond.
-//  Spec: "Using multiple types of animation is mandatory" and
-//  "the object must return to its initial state" (Reset).
-//
-//  An Animation only writes into an AnimState (offset / rotation /
-//  scale / tint). It never touches the object's base Transform, so
-//  Reset() is always exact.
-//  Owner: WP2 (Interactions & HUD)
-// =====================================================================
+
 #include "scene/AnimState.h"
 
 #include <glm/glm.hpp>
@@ -17,12 +8,12 @@
 
 enum class AnimationType
 {
-    Rotate,     // continuous spin            (fan, globe, machine wheel)
-    Translate,  // slide / float              (drawer, floating book, elevator)
-    Scale,      // pulse / grow               (beating heart, glowing orb)
-    Color,      // colour change              (lamp turns on, screen flickers, blood)
-    Hinge,      // open to an angle and hold  (door, chest lid, cabinet)
-    Composite   // several at once
+    Rotate,
+    Translate,
+    Scale,
+    Color,
+    Hinge,
+    Composite
 };
 
 const char* AnimationTypeName(AnimationType type);
@@ -33,14 +24,13 @@ public:
     virtual ~Animation() = default;
 
     virtual AnimationType Type() const = 0;
-    // Adds this animation's type(s) to `out` (Composite adds its children's).
+
     virtual void CollectTypes(std::vector<AnimationType>& out) const;
 
-    // Called when the interaction starts: restart the clock.
     virtual void Start(AnimState& state);
-    // Advance by dt seconds and write the result into `state`.
+
     virtual void Update(float dt, AnimState& state) = 0;
-    // Back to the initial state (state.Reset(), clock to 0).
+
     virtual void Reset(AnimState& state);
 
     float Elapsed() const { return m_elapsed; }
@@ -49,7 +39,6 @@ protected:
     float m_elapsed = 0.0f;
 };
 
-// Spins continuously around `axis` (use X, Y or Z).
 class RotateAnimation : public Animation
 {
 public:
@@ -62,7 +51,6 @@ private:
     float     m_speed;
 };
 
-// Moves by `offset` metres. pingPong: there and back forever; otherwise slide once and stay.
 class TranslateAnimation : public Animation
 {
 public:
@@ -76,7 +64,6 @@ private:
     bool      m_pingPong;
 };
 
-// Pulses uniform size between minScale and maxScale.
 class ScaleAnimation : public Animation
 {
 public:
@@ -90,7 +77,6 @@ private:
     float m_rate;
 };
 
-// Blends the tint between two colours. pingPong: back and forth; otherwise fade once and stay.
 class ColorAnimation : public Animation
 {
 public:
@@ -106,8 +92,6 @@ private:
     bool      m_pingPong;
 };
 
-// Opens to `openAngleDeg` around SceneObject::pivot in `openSeconds`, then holds.
-// Set the object's pivot to the hinge edge (e.g. pivot = {-0.45f, 0, 0} for a 0.9 m door).
 class HingeAnimation : public Animation
 {
 public:
@@ -122,11 +106,6 @@ private:
     glm::vec3 m_axis;
 };
 
-// Runs several animations at the same time (e.g. spin AND change colour).
-// Children should write different fields (rotation vs tint...), otherwise the last one wins.
-// Scary light switch for a lit object: dying-bulb stutter (random on/off) for
-// `stutterSeconds`, total blackout for `blackoutSeconds`, then it slams on in
-// `finalColor` and pulses like a heartbeat. Objects with the same settings flicker in sync.
 class FlickerAnimation : public Animation
 {
 public:
@@ -142,7 +121,6 @@ private:
     float     m_blackout;
 };
 
-// Waits `delaySeconds`, then runs `child` (e.g. a door opens first, then something jumps out).
 class DelayedAnimation : public Animation
 {
 public:
@@ -159,8 +137,6 @@ private:
     bool                       m_childStarted = false;
 };
 
-// Jump scare: shoots by `offset` metres while growing to `scale`, in `seconds`, with a
-// punchy ease-out (fast start, sudden stop), then holds. Translate + Scale in one.
 class PopAnimation : public Animation
 {
 public:
